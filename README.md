@@ -23,3 +23,7 @@
 
 공원 시설: [고양시청 근린공원현황](https://www.goyang.go.kr/www/www03/www03_9/www03_9_3.jsp).
 동 경계: [southkorea/southkorea-maps](https://github.com/southkorea/southkorea-maps) (통계청 2013).
+
+## 김포 공원 지도
+
+`gimpo/` 폴더에 따로 있는 앱입니다 (https://dwho0303.github.io/park-map/gimpo/). 공원 46곳과 시설은 [김포i 공원 나들이](https://www.gimpoi.com/park/)를 바탕으로 정리했습니다.

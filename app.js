@@ -1,6 +1,6 @@
 {
 const RG=Object.entries(REGIONS),B=RG.find(([,r])=>r.geo)[1],GEO=B.geo;
-const P=RG.flatMap(([k,r])=>r.parks.map(x=>[x,k,r])).map(([[n,a,m,la,lo,f,d],rk,r],i)=>({i,n,a,m,la,lo,f,d,rk,rn:r.name,ra:r.addr}));
+const P=RG.flatMap(([k,r])=>r.parks.map(x=>[x,k,r])).map(([[n,a,m,la,lo,f,d],rk,r],i)=>({i,n,a,m,la,lo,f,d,rk,rn:r.name,ra:r.addr,kw:r.kw}));
 let rsel="all";
 
 const F={pl:"놀이터",wc:"화장실",fo:"분수대",wa:"음수대",st:"야외무대",pk:"주차장"};
@@ -17,7 +17,8 @@ const L=RG.flatMap(([,r])=>r.stations||[]);
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
-let fav=store.get("ilsan-fav",[]),memos=store.get("ilsan-memo",{}),on=new Set(),sel=null,open_=null;
+const NS=/\/gimpo\//.test(location.pathname)?"gimpo":"ilsan";
+let fav=store.get(NS+"-fav",[]),memos=store.get(NS+"-memo",{}),on=new Set(),sel=null,open_=null;
 const X=lo=>(lo-GEO.minx)*GEO.k*GEO.S+GEO.pad, Y=la=>(GEO.maxy-la)*GEO.S+GEO.pad;
 const home={...B.home};let vb={...home};
 
@@ -74,7 +75,7 @@ function kCard(p){
   if(th&&!p.thumb&&!p.thBusy){p.thBusy=1;try{new kakao.maps.StaticMap(th,{center:p.ll,level:p.m>40000?4:3,mapTypeId:kakao.maps.MapTypeId.SKYVIEW,marker:false});setTimeout(()=>{p.thumb=th.innerHTML},800)}catch(e){}}
   if(p.fc==null&&!p.fcBusy){p.fcBusy=1;new kakao.maps.services.Places().categorySearch("FD6",(r,st,pg)=>{p.fc=st===kakao.maps.services.Status.OK?pg.totalCount:0;const m=document.querySelector("#c"+p.i+" .m");if(m&&!m.querySelector(".fc"))m.insertAdjacentHTML("beforeend",` · <b class="fc">음식점 ${p.fc}곳</b>`)},{location:p.ll,radius:500})}
 }
-function chips(){$("#chips").innerHTML=Object.keys(F).map(k=>`<button data-k="${k}" aria-pressed="${on.has(k)}">${ic(k)}${F[k]}</button>`).join("")}
+function chips(){$("#chips").innerHTML=Object.keys(F).filter(k=>P.some(p=>p.f[k])).map(k=>`<button data-k="${k}" aria-pressed="${on.has(k)}">${ic(k)}${F[k]}</button>`).join("")}
 function all(){drawMap();drawCards()}
 function focusPark(i,scroll){sel=i;drawMap();if(K&&scroll!==null&&P[i].ll)K.map.panTo(P[i].ll);document.querySelectorAll(".pc").forEach(c=>c.classList.toggle("sel",+c.dataset.i===i));if(scroll)document.getElementById("c"+i)?.scrollIntoView({behavior:"smooth",inline:"center",block:"nearest"})}
 
@@ -121,7 +122,11 @@ function locate(p,geo){
     const done=(la,lo)=>{p.la=la;p.lo=lo;p.ll=new kakao.maps.LatLng(la,lo);res()};
     if(geoCache[p.n])return done(...geoCache[p.n]);
     const ad=p.ra+p.a.replace(/ 외.*| 일원.*| ·.*| \(.*/,"");
-    geo.addressSearch(ad,(r,st)=>{if(st===kakao.maps.services.Status.OK&&r[0]){geoCache[p.n]=[+r[0].y,+r[0].x];store.set("ilsan-geo2",geoCache);done(+r[0].y,+r[0].x)}else done(p.la,p.lo)});
+    const ok=(y,x)=>{geoCache[p.n]=[+y,+x];store.set("ilsan-geo2",geoCache);done(+y,+x)};
+    const byAddr=()=>geo.addressSearch(ad,(r,st)=>{st===kakao.maps.services.Status.OK&&r[0]?ok(r[0].y,r[0].x):done(p.la,p.lo)});
+    // 지번이 없는 공원은 장소 이름으로 찾음
+    if(p.kw&&!/\d/.test(p.a))new kakao.maps.services.Places().keywordSearch(p.kw+p.n,(r,st)=>{const x=st===kakao.maps.services.Status.OK&&(r.find(v=>/공원|관광|명소|체육/.test(v.category_name||"")&&v.place_name.replace(/\s/g,"").includes(p.n.replace(/\s/g,"").replace(/공원$/,"")))||r[0]);x&&dist(p.la,p.lo,+x.y,+x.x)<8000?ok(x.y,x.x):byAddr()});
+    else byAddr();
   });
 }
 function placeInfo(p){
@@ -213,9 +218,9 @@ addEventListener("keydown",e=>{if(e.key=="Escape"&&open_!==null)closeP()});
 $("#pane").addEventListener("click",e=>{
   if(e.target.closest("#cl"))closeP();
   const t=e.target.closest("button[data-cat]");if(t){document.querySelectorAll("[data-cat]").forEach(b=>b.classList.toggle("food",b===t));near(P[open_],t.dataset.cat)}
-  if(e.target.id=="fv"){fav=fav.includes(open_)?fav.filter(x=>x!==open_):[...fav,open_];store.set("ilsan-fav",fav);openP(open_)}
-  const d=e.target.closest("button[data-j]");if(d){memos[open_].splice(+d.dataset.j,1);store.set("ilsan-memo",memos);openP(open_)}});
-$("#pane").addEventListener("submit",e=>{e.preventDefault();const v=$("#mi").value.trim();if(!v)return;(memos[open_]=memos[open_]||[]).push(v);store.set("ilsan-memo",memos);openP(open_);$("#mi").focus()});
+  if(e.target.id=="fv"){fav=fav.includes(open_)?fav.filter(x=>x!==open_):[...fav,open_];store.set(NS+"-fav",fav);openP(open_)}
+  const d=e.target.closest("button[data-j]");if(d){memos[open_].splice(+d.dataset.j,1);store.set(NS+"-memo",memos);openP(open_)}});
+$("#pane").addEventListener("submit",e=>{e.preventDefault();const v=$("#mi").value.trim();if(!v)return;(memos[open_]=memos[open_]||[]).push(v);store.set(NS+"-memo",memos);openP(open_);$("#mi").focus()});
 // 카드를 넘기면 지도 핀도 같이 표시
 const io=new IntersectionObserver(es=>{for(const e of es){if(e.isIntersecting)kCard(P[+e.target.dataset.i]);if(e.isIntersecting&&e.intersectionRatio>.7&&innerWidth<900)focusPark(+e.target.dataset.i,false)}},{root:$("#cards"),threshold:[0,.7]});
 const mo=new MutationObserver(()=>{io.disconnect();document.querySelectorAll(".pc").forEach(c=>io.observe(c))});mo.observe($("#cards"),{childList:true});
@@ -223,7 +228,7 @@ const mo=new MutationObserver(()=>{io.disconnect();document.querySelectorAll(".p
 const fit=()=>{const v=P.filter(match),xs=v.map(p=>X(p.lo)),ys=v.map(p=>Y(p.la));if(v.length){const pd=50;Object.assign(home,{x:Math.min(...xs)-pd,y:Math.min(...ys)-pd,w:Math.max(...xs)-Math.min(...xs)+pd*2,h:Math.max(...ys)-Math.min(...ys)+pd*2})}
   if(K&&v.length){const b=new kakao.maps.LatLngBounds();v.forEach(p=>p.ll&&b.extend(p.ll));if(!b.isEmpty())K.map.setBounds(b,40,40,40,40)}
   const r=map.getBoundingClientRect();if(!r.width)return;const a=r.height/r.width,cx=home.x+home.w/2,cy=home.y+home.h/2;let w=home.w,h=w*a;if(h<home.h){h=home.h;w=h/a}vb={x:cx-w/2,y:cy-h/2,w,h};drawMap()};
-function regions(){$("#rg").innerHTML=[["all","전체"],...RG.map(([k,r])=>[k,r.short||r.name])].map(([k,n])=>`<button data-r="${k}" aria-pressed="${rsel==k}">${esc(n)} <small>${P.filter(p=>k=="all"||p.rk==k).length}</small></button>`).join("")}
+function regions(){$("#rg").hidden=RG.length<2;$("#rg").innerHTML=[["all","전체"],...RG.map(([k,r])=>[k,r.short||r.name])].map(([k,n])=>`<button data-r="${k}" aria-pressed="${rsel==k}">${esc(n)} <small>${P.filter(p=>k=="all"||p.rk==k).length}</small></button>`).join("")}
 $("#rg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;rsel=b.dataset.r;regions();all();fit()});
 regions();
 chips();all();fit();
