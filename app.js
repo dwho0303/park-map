@@ -1,30 +1,6 @@
 {
-const P=[
-["주엽공원","주엽동 118",19614,37.6702,126.7618,{wc:1},"주엽역 바로 앞 공원. 화장실은 주엽역 쪽에 있어요."],
-["강선공원","주엽동 78",34384,37.6728,126.7552,{wc:1},"강선마을 단지 사이를 잇는 산책 공원."],
-["일산문화공원","주엽동 77 · 일산동 1379",40784,37.6752,126.7590,{fo:1,wc:1},"일산서구청 옆 큰 광장 공원. 분수대가 있어요."],
-["후동공원","일산동 1400",19195,37.6800,126.7655,{wa:1,fo:1,wc:1},"일산역 가까운 동네 공원."],
-["성저공원","대화동 2104",50350,37.6728,126.7405,{st:1,wc:1},"도서관 옆 넓은 공원. 야외무대가 있어요."],
-["대화공원","대화동 2201",16685,37.6778,126.7445,{wc:1},"대화역 북쪽 동네 공원."],
-["장촌공원","대화동 2241",16575,37.6805,126.7490,{fo:1,wc:1},"분수대가 있는 아파트 단지 옆 공원."],
-["대화레포츠공원","대화동 2314 외",45798,37.6710,126.7372,{pl:1,wa:1,wc:1},"게이트볼장 등 운동시설이 모인 공원."],
-["고양피크닉시민공원","대화동 2337",18125,37.6688,126.7330,{pl:1,wa:3,st:1,wc:1},"돗자리 펴고 쉬기 좋은 피크닉 공원."],
-["농업체험공원","대화동 2316",29812,37.6722,126.7335,{wa:3,wc:1},"텃밭과 농업 체험 공간이 있는 공원."],
-["고양생태공원","대화동 2330",55712,37.6675,126.7362,{wa:1,fo:1,wc:1},"습지와 숲길을 걷는 생태공원."],
-["국제전시장공원","대화동 2604",42416,37.6660,126.7480,{pl:1,fo:1,wc:1},"킨텍스 제1전시장 옆 공원."],
-["킨텍스중앙공원","대화동 2600-1 일원",30211,37.6672,126.7432,{},"킨텍스 앞 중앙 녹지."],
-["킨텍스온누리공원","대화동 2721",17287,37.6640,126.7525,{fo:1},"킨텍스 지구 아파트 사이 공원."],
-["킨텍스체육공원","대화동 2708",25374,37.6622,126.7495,{fo:1},"킨텍스 지구의 체육 공원."],
-["킨텍스수변공원","대화동 2725",12483,37.6608,126.7540,{},"물길을 따라 걷는 수변 공원."],
-["송포공원","대화동 1495-1",8968,37.6838,126.7385,{pl:1,wa:1},"놀이터가 있는 작은 동네 공원."],
-["호미걸이공원","대화동 1653-6",10289,37.6862,126.7438,{pl:1,fo:1,st:1},"놀이터와 분수, 야외무대가 있는 공원."],
-["가좌공원","가좌동 1098",50155,37.6948,126.7385,{pl:1,wa:2,wc:1},"배드민턴장과 게이트볼장이 있는 큰 공원."],
-["탄현공원","탄현동 1472 외 (입구 탄현동 92-29)",87879,37.6925,126.7745,{pl:2,wa:2,wc:1,pk:1},"일산서구에서 가장 큰 근린공원. 황룡산 아래 유아숲체험장, 실내배드민턴장, 작은 축구장, 무료 주차장이 있어요. 금연·금주 공원."],
-["숯고개공원","탄현동 1580",10025,37.6955,126.7680,{pl:1,wc:1},"탄현 아파트 단지 옆 놀이터 공원."],
-["한뫼공원","일산동 1558",27167,37.6878,126.7665,{st:1,wc:1},"야외무대가 있는 일산동 공원."],
-["덕이공원","덕이동 산145-1 일원",45701,37.6990,126.7565,{pl:1,wa:6,fo:1,wc:1},"숲이 있는 덕이동 공원. 음수대가 많아요."],
-["한산공원","덕이동 산131-7 일원",18852,37.7022,126.7522,{wc:1},"덕이동 산자락 공원."]
-].map(([n,a,m,la,lo,f,d],i)=>({i,n,a,m,la,lo,f,d}));
+const R=REGIONS[Object.keys(REGIONS)[0]],GEO=R.geo;
+const P=R.parks.map(([n,a,m,la,lo,f,d],i)=>({i,n,a,m,la,lo,f,d}));
 
 const F={pl:"놀이터",wc:"화장실",fo:"분수대",wa:"음수대",st:"야외무대",pk:"주차장"};
 // 시설 아이콘 (24x24)
@@ -36,13 +12,13 @@ wa:'<path d="M5 6h9a3 3 0 013 3v2h-3V9H5z" fill="#6b7d74"/><rect x="7" y="3" wid
 st:'<path d="M3 20h18v-4H3z" fill="#7a5132"/><path d="M4 16V7c3 2 13 2 16 0v9" fill="none" stroke="#ff6a3d" stroke-width="2"/><circle cx="12" cy="11" r="2" fill="#ffc94a"/>',
 pk:'<rect x="3" y="3" width="18" height="18" rx="4" fill="#2f6fbf"/><path d="M9 17V7h4a3 3 0 010 6H9" stroke="#fff" stroke-width="2.4" fill="none"/>'};
 const ic=(k,s=24)=>`<svg viewBox="0 0 24 24" width="${s}" height="${s}" aria-hidden="true">${I[k]}</svg>`;
-const L=[["대화역",37.6763,126.7473],["주엽역",37.6700,126.7612],["정발산역",37.6597,126.7733],["탄현역",37.6946,126.7613],["일산역",37.6823,126.7697],["풍산역",37.6720,126.7860],["킨텍스",37.6687,126.7440]];
+const L=R.stations;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 let fav=store.get("ilsan-fav",[]),memos=store.get("ilsan-memo",{}),on=new Set(),sel=null,open_=null;
 const X=lo=>(lo-GEO.minx)*GEO.k*GEO.S+GEO.pad, Y=la=>(GEO.maxy-la)*GEO.S+GEO.pad;
-const home={x:555,y:10,w:530,h:530};let vb={...home};
+const home={...R.home};let vb={...home};
 
 // 작은 난수
 const rnd=s=>()=>((s=Math.imul(s^s>>>15,1|s)+0x6D2B79F5|0)>>>0)/4294967296;
@@ -73,7 +49,7 @@ function drawMap(){
   s+=GEO.d.filter(d=>d[1]).map(([n,w,d,c])=>`<text x="${c[0]}" y="${c[1]}" font-size="${13*z}" class="dl" text-anchor="middle" font-weight="700" letter-spacing="2">${n}</text>`).join("");
   // 지하철 3호선 · 경의중앙선
   const ln=(a,c,w)=>`<polyline points="${a.map(n=>{const l=L.find(x=>x[0]==n);return X(l[2])+","+Y(l[1])}).join(" ")}" fill="none" stroke="${c}" stroke-width="${w*z}" stroke-linecap="round" stroke-linejoin="round"/>`;
-  s+=ln(["대화역","주엽역","정발산역"],"#ef7c1c",5)+ln(["탄현역","일산역","풍산역"],"#77c4a3",5);
+  s+=R.lines.map(([a,c])=>ln(a,c,5)).join("");
   s+=L.map(([n,la,lo])=>`<circle cx="${X(lo)}" cy="${Y(la)}" r="${5*z}" fill="#fff" stroke="#555" stroke-width="${2*z}"/><text x="${X(lo)+8*z}" y="${Y(la)+14*z}" font-size="${11*z}" fill="var(--mut)" font-weight="500">${n}</text>`).join("");
   s+=P.map(p=>{const v=vis.has(p.i),r=(9+Math.sqrt(p.m)/22)*Math.sqrt(z),x=X(p.lo),y=Y(p.la),on_=sel===p.i;
     return `<g class="pin${on_?" sel":""}" data-i="${p.i}" style="opacity:${v?1:.15}" role="button" aria-label="${esc(p.n)}"><circle class="ring" cx="${x}" cy="${y-r*.4}" r="${r*1.9}" fill="#ff6a3d33" stroke="#ff6a3d" stroke-width="${2*z}"/>
@@ -98,7 +74,7 @@ function openP(i){
   const mine=memos[i]||[];
   $("#pane").innerHTML=`<div class="hero">${scene(p,640,320)}<h2 id="pt">${esc(p.n)}</h2><button class="x" id="cl" aria-label="닫기">×</button></div>
   <div class="body">
-  <div class="meta">고양시 일산서구 ${esc(p.a)} · ${p.m.toLocaleString()}㎡</div>
+  <div class="meta">${esc(R.name)} ${esc(p.a)} · ${p.m.toLocaleString()}㎡</div>
   <p>${esc(p.d)}</p>
   <div class="row"><a class="btn pri" href="${nav("n","고양 "+p.n)}" target="_blank" rel="noopener">네이버지도 길찾기</a><a class="btn" href="${nav("k","고양 "+p.n)}" target="_blank" rel="noopener">카카오맵</a><button class="btn" id="fv">${fav.includes(i)?"★ 즐겨찾기 해제":"☆ 즐겨찾기"}</button></div>
   <h4>공원 시설</h4>
@@ -133,7 +109,7 @@ function locate(p,geo){
   return new Promise(res=>{
     const done=(la,lo)=>{p.la=la;p.lo=lo;p.ll=new kakao.maps.LatLng(la,lo);res()};
     if(geoCache[p.n])return done(...geoCache[p.n]);
-    const ad="경기 고양시 일산서구 "+p.a.replace(/ 외.*| 일원.*| ·.*| \(.*/,"");
+    const ad=R.addr+p.a.replace(/ 외.*| 일원.*| ·.*| \(.*/,"");
     geo.addressSearch(ad,(r,st)=>{if(st===kakao.maps.services.Status.OK&&r[0]){geoCache[p.n]=[+r[0].y,+r[0].x];store.set("ilsan-geo2",geoCache);done(+r[0].y,+r[0].x)}else done(p.la,p.lo)});
   });
 }
@@ -151,7 +127,7 @@ function near(p,cat){
 function kInit(){
   $("#map").style.display="none";document.querySelector(".zoom").style.display="none";
   const box=document.createElement("div");box.id="kmap";$("#mw").prepend(box);
-  const map=new kakao.maps.Map(box,{center:new kakao.maps.LatLng(37.678,126.752),level:6,mapTypeId:kakao.maps.MapTypeId.HYBRID});
+  const map=new kakao.maps.Map(box,{center:new kakao.maps.LatLng(...R.center),level:6,mapTypeId:kakao.maps.MapTypeId.HYBRID});
   K={map};
   const tg=document.createElement("div");tg.className="mtype";tg.innerHTML='<button data-t="HYBRID" aria-pressed="true">위성</button><button data-t="ROADMAP" aria-pressed="false">일반</button>';
   tg.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;map.setMapTypeId(kakao.maps.MapTypeId[b.dataset.t]);tg.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b))});
