@@ -47,8 +47,9 @@ function drawMap(){
   if(K){kDraw();return}
   const vis=new Set(P.filter(match).map(p=>p.i)),z=vb.w/530;
   let s=`<rect x="-500" y="-500" width="2500" height="2000" class="do"/>`;
-  s+=GEO.d.map(([n,w,d])=>`<path d="${d}" class="${w?"dw":"do"}" stroke-width="${1.5*z}"/>`).join("");
-  s+=GEO.d.filter(d=>d[1]).map(([n,w,d,c])=>`<text x="${c[0]}" y="${c[1]}" font-size="${13*z}" class="dl" text-anchor="middle" font-weight="700" letter-spacing="2">${n}</text>`).join("");
+  const GD=[...GEO.d,...RG.flatMap(([,r])=>r.geoAdd||[])];
+  s+=GD.map(([n,w,d])=>`<path d="${d}" class="${w?"dw":"do"}" stroke-width="${1.5*z}"/>`).join("");
+  s+=GD.filter(d=>d[1]).map(([n,w,d,c])=>`<text x="${c[0]}" y="${c[1]}" font-size="${13*z}" class="dl" text-anchor="middle" font-weight="700" letter-spacing="2">${n}</text>`).join("");
   // 지하철 3호선 · 경의중앙선
   const ln=(a,c,w)=>`<polyline points="${a.map(n=>{const l=L.find(x=>x[0]==n);return X(l[2])+","+Y(l[1])}).join(" ")}" fill="none" stroke="${c}" stroke-width="${w*z}" stroke-linecap="round" stroke-linejoin="round"/>`;
   s+=RG.flatMap(([,r])=>r.lines||[]).map(([a,c])=>ln(a,c,5)).join("");
