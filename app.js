@@ -54,6 +54,7 @@ function more(p){
   ${x.refer?`<details class="more"><summary>이용할 때 알아 둘 점</summary><p class="long">${esc(x.refer)}</p></details>`:""}
   ${x.open||x.url||x.guide?`<div class="row">${x.open?`<span class="meta">개원 ${esc(x.open)}</span>`:""}${x.url?`<a class="btn" href="${esc(x.url)}" target="_blank" rel="noopener">공원 홈페이지</a>`:""}${x.guide?`<a class="btn" href="${esc(x.guide)}" target="_blank" rel="noopener">공원 안내도</a>`:""}</div>`:""}`;
 }
+const city=p=>p.rn.split(" ")[0].replace(/시(\(.*)?$/,"")+" ";
 const ar=p=>p.m?` · ${p.m>=10000?(p.m/10000).toFixed(1)+"만":p.m.toLocaleString()}㎡`:"";
 function match(p){if(rsel!="all"&&p.rk!=rsel)return false;const q=$("#q").value.trim();if(q&&!(p.n+p.a).includes(q))return false;for(const k of on)if(!p.f[k])return false;return true}
 
@@ -74,6 +75,7 @@ function drawMap(){
     <rect x="${x-r*.12}" y="${y-r*.2}" width="${r*.24}" height="${r*.75}" fill="#7a5132"/>
     <circle cx="${x-r*.55}" cy="${y-r*.25}" r="${r*.6}" fill="${on_?"#ff8a5c":"#3fa862"}"/><circle cx="${x+r*.55}" cy="${y-r*.25}" r="${r*.6}" fill="${on_?"#ff8a5c":"#3fa862"}"/><circle cx="${x}" cy="${y-r*.75}" r="${r*.75}" fill="${on_?"#ff6a3d":"#2e8b4e"}" stroke="#fff" stroke-width="${1.2*z}"/>
     ${v&&(z<.75||p.m>40000||on_)?`<text x="${x}" y="${y+r+12*z}" font-size="${11.5*z}" text-anchor="middle" font-weight="700" fill="var(--ink)" stroke="var(--bg)" stroke-width="${3*z}" paint-order="stroke">${esc(p.n.replace(/공원$/,""))}</text>`:""}</g>`}).join("");
+  if(cur&&cur.ps.length>1){s+=`<polyline points="${cur.ps.map(p=>X(p.lo)+","+Y(p.la)).join(" ")}" fill="none" stroke="#ff6a3d" stroke-width="${4*z}" stroke-dasharray="${8*z} ${5*z}" stroke-linecap="round"/>`+cur.ps.map((p,j)=>`<g><circle cx="${X(p.lo)}" cy="${Y(p.la)}" r="${10*z}" fill="#ff6a3d" stroke="#fff" stroke-width="${2*z}"/><text x="${X(p.lo)}" y="${Y(p.la)+4*z}" font-size="${11*z}" text-anchor="middle" fill="#fff" font-weight="700">${j+1}</text></g>`).join("")}
   const m=$("#map");m.innerHTML=s;m.setAttribute("viewBox",`${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
 }
 function drawCards(){
@@ -101,19 +103,19 @@ function openP(i){
   <div class="meta">${p.ex?esc(p.a):esc(p.rn)+" "+esc(p.a)}${p.m?" · "+p.m.toLocaleString()+"㎡":""}${p.tel?" · 문의 "+esc(p.tel):""}</div>
   <p>${esc(p.d)}</p>
   <div class="row pinfo" id="pinfo"></div>
-  <div class="row"><a class="btn pri" href="${nav("n","고양 "+p.n)}" target="_blank" rel="noopener">네이버지도 길찾기</a><a class="btn" href="${nav("k","고양 "+p.n)}" target="_blank" rel="noopener">카카오맵</a><button class="btn" id="fv">${fav.includes(i)?"★ 즐겨찾기 해제":"☆ 즐겨찾기"}</button></div>
+  <div class="row"><a class="btn pri" href="${nav("n",city(p)+p.n)}" target="_blank" rel="noopener">네이버지도 길찾기</a><a class="btn" href="${nav("k",city(p)+p.n)}" target="_blank" rel="noopener">카카오맵</a><button class="btn" id="addc">${myc.includes(p.n)?"코스에서 빼기":"+ 코스에 담기"}</button><button class="btn" id="fv">${fav.includes(i)?"★ 즐겨찾기 해제":"☆ 즐겨찾기"}</button></div>
   <h4>공원 시설</h4>
   ${Object.keys(p.f).length?`<div class="fac">${Object.entries(p.f).map(([k,v])=>`<div>${ic(k,40)}${F[k]}<b>${v}곳</b></div>`).join("")}</div>`:'<p class="meta">시청 자료에 등록된 편의시설이 없어요. 산책로 위주의 공원이에요.</p>'}
   ${more(p)}
   <h4>주변 맛집</h4>
   <div class="foodbox">${K?`<p class="gnote">${GKEY?`구글 평점 ${MINR}.0 이상, 리뷰 ${MINN}개 이상인 곳만 보여요.`:""}</p><div class="tabs"><button class="btn food" data-cat="FD6">음식점</button><button class="btn" data-cat="CE7">카페</button></div><ol id="near"><li class="meta">주변 가게를 찾는 중…</li></ol>`:`<p>지도앱에서 지금 영업 중인 주변 맛집을 바로 찾아 줘요.</p>`}
-  <div class="row" style="margin-top:0"><a class="btn food" href="${nav("n",p.n+" 일산 맛집")}" target="_blank" rel="noopener">네이버 맛집</a><a class="btn" href="${nav("k",p.n+" 일산 맛집")}" target="_blank" rel="noopener">카카오 맛집</a><a class="btn" href="${nav("n",p.n+" 일산 카페")}" target="_blank" rel="noopener">주변 카페</a></div>
+  <div class="row" style="margin-top:0"><a class="btn food" href="${nav("n",city(p)+p.n+" 맛집")}" target="_blank" rel="noopener">네이버 맛집</a><a class="btn" href="${nav("k",city(p)+p.n+" 맛집")}" target="_blank" rel="noopener">카카오 맛집</a><a class="btn" href="${nav("n",city(p)+p.n+" 카페")}" target="_blank" rel="noopener">주변 카페</a></div>
   <form class="memo" id="mf"><input id="mi" maxlength="60" placeholder="내가 가 본 맛집 메모" aria-label="맛집 메모"><button class="btn food">추가</button></form>
   <ul id="mine">${mine.map((m,j)=>`<li><span>${esc(m)}</span><button data-j="${j}">지우기</button></li>`).join("")}</ul></div>
   <p class="src">시설 정보: <a href="https://www.goyang.go.kr/www/www03/www03_9/www03_9_3.jsp" target="_blank" rel="noopener">고양시청 근린공원현황</a>. 그림은 시설을 바탕으로 그린 일러스트예요. 메모와 즐겨찾기는 이 기기에만 저장돼요.</p></div>`;
   $("#sheet").classList.add("on");$("#sheet").setAttribute("aria-hidden","false");$("#cl").focus();if(K){near(p,"FD6");placeInfo(p);try{new kakao.maps.StaticMap($("#sky"),{center:p.ll,level:p.m>40000?4:3,mapTypeId:kakao.maps.MapTypeId.HYBRID,marker:{position:p.ll}})}catch(e){}}
 }
-let closeP=function(){$("#sheet").classList.remove("on");$("#sheet").setAttribute("aria-hidden","true");open_=null;drawCards();focusPark(sel,false)}
+let closeP=function(){$("#sheet").classList.remove("on");$("#sheet").setAttribute("aria-hidden","true");open_=null;if(cur)return drawMap();drawCards();focusPark(sel,false)}
 
 
 // ───── 카카오맵 (config.js에 키가 있을 때) ─────
@@ -209,6 +211,62 @@ function kInit(){
   });
 }
 const _close=closeP;closeP=function(){nearMk.forEach(m=>m.setMap(null));nearMk=[];_close()};
+
+
+// ───── 코스 ─────
+const MODE={walk:{t:"걷기",v:4.5,k:"walk"},bike:{t:"자전거",v:15,k:"bicycle"}};
+const byName=n=>P.find(p=>p.n===n);
+const CS=RG.flatMap(([,r])=>r.courses||[]).map(c=>({...c,ps:c.p.map(byName).filter(Boolean)}));
+let myc=store.get(NS+"-course",[]),mym=store.get(NS+"-cmode","walk"),cur=null,cLine=[];
+const legs=ps=>ps.slice(1).map((p,j)=>Math.round(dist(ps[j].la,ps[j].lo,p.la,p.lo)*1.3));
+const km=m=>m>=1000?(m/1000).toFixed(1)+"km":m+"m";
+const mins=(m,md)=>{const t=Math.round(m/1000/MODE[md].v*60);return t>=60?Math.floor(t/60)+"시간 "+(t%60?t%60+"분":""):t+"분"};
+const kRoute=(ps,md)=>"https://map.kakao.com/link/by/"+MODE[md].k+"/"+ps.map(p=>encodeURIComponent(p.n)+","+p.la+","+p.lo).join("/");
+function myCourse(){return{n:"내 코스",m:mym,d:"",ps:myc.map(byName).filter(Boolean),mine:1}}
+function drawCourse(c){
+  cur=c;cLine.forEach(o=>o.setMap(null));cLine=[];
+  $("#cchip")?.remove();
+  if(c&&c.ps.length){
+    const ch=document.createElement("button");ch.id="cchip";ch.className="cchip";ch.innerHTML=`${esc(c.n)} · ${c.ps.length}곳 <b aria-hidden="true">×</b>`;ch.setAttribute("aria-label","코스 지우기: "+c.n);ch.onclick=()=>drawCourse(null);$("#mw").append(ch);
+    if(K){const path=c.ps.map(p=>p.ll||new kakao.maps.LatLng(p.la,p.lo));
+      if(path.length>1){const l=new kakao.maps.Polyline({path,strokeWeight:6,strokeColor:"#ff6a3d",strokeOpacity:.95,strokeStyle:"shortdash"});l.setMap(K.map);cLine.push(l)}
+      c.ps.forEach((p,j)=>{const o=new kakao.maps.CustomOverlay({position:path[j],content:`<div class="cnum">${j+1}</div>`,yAnchor:.5,zIndex:5});o.setMap(K.map);cLine.push(o)});
+      const b=new kakao.maps.LatLngBounds();path.forEach(x=>b.extend(x));K.map.setBounds(b,60,60,60,60);}
+    else{const xs=c.ps.map(p=>X(p.lo)),ys=c.ps.map(p=>Y(p.la)),pd=60;const r=map.getBoundingClientRect(),a=r.height/r.width;let w=Math.max(...xs)-Math.min(...xs)+pd*2,h=Math.max(...ys)-Math.min(...ys)+pd*2;if(h/w>a)w=h/a;else h=w*a;vb={x:(Math.max(...xs)+Math.min(...xs))/2-w/2,y:(Math.max(...ys)+Math.min(...ys))/2-h/2,w,h}}
+  }
+  drawMap();
+}
+function sheet(html){$("#pane").innerHTML=html;$("#sheet").classList.add("on");$("#sheet").setAttribute("aria-hidden","false");open_=-1;$("#pane").scrollTop=0;$("#pane").querySelector("button")?.focus()}
+function courseList(){
+  const mc=myCourse();
+  const card=(c,k)=>{const L=legs(c.ps),T=L.reduce((a,b)=>a+b,0);return `<button class="ccard" data-c="${k}"><span class="cm ${c.m}">${MODE[c.m].t}</span><b>${esc(c.n)}</b><span class="meta">${c.ps.length}곳 · 약 ${km(T)} · ${mins(T,c.m)}</span>${c.d?`<span class="cd">${esc(c.d)}</span>`:""}<span class="cst">${c.ps.map(p=>esc(p.n)).join(" → ")}</span></button>`};
+  sheet(`<div class="body"><div class="shead"><h2 class="st2">공원 코스</h2><button class="x2" id="cl" aria-label="닫기">×</button></div>
+  <h4>내 코스</h4>${mc.ps.length?card(mc,"my"):`<p class="meta">공원을 눌러 <b>+ 코스에 담기</b>로 가고 싶은 공원을 모아 보세요. 담은 순서를 가까운 순으로 정리하고 거리와 시간을 계산해 드려요.</p>`}
+  <h4>추천 코스</h4><div class="clist">${CS.filter(c=>c.ps.length>1).map((c,k)=>card(c,k)).join("")||'<p class="meta">이 지역 추천 코스는 아직 없어요.</p>'}</div>
+  <p class="src">거리와 시간은 공원 사이 직선거리에 1.3을 곱한 대략값이에요. 정확한 길은 카카오맵 길찾기로 확인하세요.</p></div>`);
+}
+function courseView(c){
+  drawCourse(c);const L=legs(c.ps),T=L.reduce((a,b)=>a+b,0);
+  sheet(`<div class="body"><div class="shead"><button class="btn" id="cback">← 코스 목록</button><button class="x2" id="cl" aria-label="닫기">×</button></div>
+  <h2 class="st2">${esc(c.n)}</h2><p class="meta">${MODE[c.m].t} · ${c.ps.length}곳 · 약 ${km(T)} · ${mins(T,c.m)}</p>${c.d?`<p>${esc(c.d)}</p>`:""}
+  ${c.mine?`<div class="row"><button class="btn ${mym=="walk"?"pri":""}" data-mode="walk">걷기</button><button class="btn ${mym=="bike"?"pri":""}" data-mode="bike">자전거</button><button class="btn" id="csort">가까운 순으로 정리</button><button class="btn" id="cclear">모두 비우기</button></div>`:""}
+  <ol class="steps">${c.ps.map((p,j)=>`<li><span class="sn">${j+1}</span><span class="sb"><button class="slink" data-open="${p.i}">${esc(p.n)}</button><span class="meta">${esc(p.ex?p.rn.replace(/^서울 /,""):p.a.split(" ")[0])}${Object.keys(p.f).length?" · "+Object.keys(p.f).map(k=>F[k]).join(", "):""}</span>${c.mine?`<span class="sx"><button data-up="${j}" aria-label="위로" ${j?"":"disabled"}>↑</button><button data-rm="${j}" aria-label="빼기">빼기</button></span>`:""}</span></li>${j<L.length?`<li class="leg">약 ${km(L[j])} · ${mins(L[j],c.m)} <a href="${kRoute([p,c.ps[j+1]],c.m)}" target="_blank" rel="noopener">길찾기</a></li>`:""}`).join("")}</ol>
+  ${c.ps.length>1?`<div class="row"><a class="btn pri" href="${kRoute(c.ps.slice(0,6),c.m)}" target="_blank" rel="noopener">카카오맵으로 전체 길찾기</a></div>${c.ps.length>6?'<p class="meta">카카오맵 길찾기는 6곳까지만 한 번에 열려요. 나머지는 구간별 길찾기를 눌러 주세요.</p>':""}`:""}</div>`);
+}
+function saveMy(){store.set(NS+"-course",myc);store.set(NS+"-cmode",mym)}
+$("#pane").addEventListener("click",e=>{
+  const t=e.target.closest("button,[data-open]");if(!t)return;
+  if(t.dataset.c!=null){courseView(t.dataset.c=="my"?myCourse():CS.filter(c=>c.ps.length>1)[+t.dataset.c]);return}
+  if(t.id=="cback")return courseList();
+  if(t.dataset.open!=null)return openP(+t.dataset.open);
+  if(t.id=="addc"){const n=P[open_].n;myc=myc.includes(n)?myc.filter(x=>x!==n):[...myc,n];saveMy();t.textContent=myc.includes(n)?"코스에서 빼기":"+ 코스에 담기";if(cur?.mine)drawCourse(myCourse());return}
+  if(t.dataset.mode){mym=t.dataset.mode;saveMy();return courseView(myCourse())}
+  if(t.id=="csort"){const ps=myCourse().ps;if(ps.length>2){const o=[ps.shift()];while(ps.length){const l=o[o.length-1];ps.sort((a,b)=>dist(l.la,l.lo,a.la,a.lo)-dist(l.la,l.lo,b.la,b.lo));o.push(ps.shift())}myc=o.map(p=>p.n);saveMy()}return courseView(myCourse())}
+  if(t.id=="cclear"){myc=[];saveMy();drawCourse(null);return courseList()}
+  if(t.dataset.rm!=null){myc.splice(+t.dataset.rm,1);saveMy();return myc.length?courseView(myCourse()):(drawCourse(null),courseList())}
+  if(t.dataset.up!=null){const j=+t.dataset.up;[myc[j-1],myc[j]]=[myc[j],myc[j-1]];saveMy();return courseView(myCourse())}
+});
+{const b=document.createElement("button");b.className="cbtn";b.id="cbtn";b.textContent="코스";b.onclick=courseList;$("#mw").append(b)}
 
 // 지도 이동/확대
 const map=$("#map");
