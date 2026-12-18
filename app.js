@@ -309,4 +309,24 @@ chips();all();fit();
 function kFail(m){const d=document.createElement("div");d.className="kfail";d.textContent=m;$("#mw").append(d)}
 if(KEY){const sc=document.createElement("script");sc.src="https://dapi.kakao.com/v2/maps/sdk.js?autoload=false&libraries=services&appkey="+encodeURIComponent(KEY);sc.onload=()=>{try{kakao.maps.load(()=>{try{kInit();all()}catch(e){kFail("카카오맵을 여는 중 오류: "+e.message)}})}catch(e){kFail("카카오맵을 여는 중 오류: "+e.message)}};sc.onerror=()=>kFail("카카오맵 서버가 키를 거절했어요. 카카오 개발자 사이트에서 카카오맵 사용 설정(ON)과 JavaScript SDK 도메인(https://dwho0303.github.io)을 확인해 주세요.");document.head.append(sc)}
 if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+
+// 360도 사진 보기
+const ROOT=new URL(".",[...document.scripts].find(s=>/app\.js/.test(s.src)).src).href;
+const PV=p=>(window.PANO||{})[p.n]||[];
+let pnL;const pnLoad=()=>pnL||(pnL=new Promise((ok,no)=>{const l=document.createElement("link");l.rel="stylesheet";l.href=ROOT+"lib/pannellum.css";document.head.append(l);const s=document.createElement("script");s.src=ROOT+"lib/pannellum.js";s.onload=ok;s.onerror=no;document.head.append(s)}));
+let pv=null;
+function panoOpen(p,k=0){
+  const L=PV(p);if(!L.length)return;
+  let o=$("#pv");if(!o){o=document.createElement("div");o.id="pv";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");document.body.append(o)}
+  o.innerHTML=`<div id="pvv"></div><div class="pvh"><b>${esc(p.n)}</b>${L[k][1]?`<span>${esc(L[k][1])}</span>`:""}<button class="x" id="pvx" aria-label="360도 사진 닫기">×</button></div>${L.length>1?`<div class="pvt">${L.map((x,j)=>`<button data-pk="${j}" class="${j==k?"on":""}">${esc(x[1]||j+1+"번")}</button>`).join("")}</div>`:""}<p class="pvm">손가락이나 마우스로 끌어서 둘러보세요</p>`;
+  o.hidden=false;document.body.style.overflow="hidden";
+  o.onclick=e=>{if(e.target.closest("#pvx"))return panoClose();const b=e.target.closest("[data-pk]");if(b)panoOpen(p,+b.dataset.pk)};
+  pnLoad().then(()=>{pv?.destroy?.();pv=pannellum.viewer("pvv",{type:"equirectangular",panorama:new URL(L[k][0],ROOT).href,autoLoad:true,autoRotate:-2,showFullscreenCtrl:true,compass:false,hfov:100,strings:{loadingLabel:"불러오는 중...",genericWebGLError:"이 기기에서는 360도 사진을 열 수 없어요.",fileAccessError:"사진을 불러오지 못했어요."}})}).catch(()=>{$("#pvv").innerHTML='<p class="pvm">360도 보기 도구를 불러오지 못했어요.</p>'});
+  $("#pvx").focus();
+}
+function panoClose(){pv?.destroy?.();pv=null;const o=$("#pv");if(o){o.hidden=true;o.innerHTML=""}document.body.style.overflow=""}
+addEventListener("keydown",e=>{if(e.key=="Escape"&&$("#pv")&&!$("#pv").hidden){e.stopImmediatePropagation();panoClose()}},true);
+{const _o=openP;openP=function(i){_o(i);const p=P[i],L=PV(p);if(L.length)$("#pane .hero").insertAdjacentHTML("beforeend",`<button class="pano" id="pano">360° 둘러보기${L.length>1?" · "+L.length+"장":""}</button>`)}}
+$("#pane").addEventListener("click",e=>{if(e.target.closest("#pano")&&open_>=0)panoOpen(P[open_])});
+{const _d=drawCards;drawCards=function(...a){const r=_d(...a);document.querySelectorAll(".pc").forEach(c=>{if(PV(P[+c.dataset.i]).length&&!c.querySelector(".p360"))c.insertAdjacentHTML("afterbegin",'<span class="p360">360°</span>')});return r};drawCards()}
 }

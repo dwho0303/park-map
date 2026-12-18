@@ -157,3 +157,15 @@ svg text{font-family:"Noto Sans KR",sans-serif}
 .sx button:disabled{opacity:.4}
 .steps li.leg{margin:2px 0 2px 14px;padding:6px 0 10px 24px;border-left:3px dashed var(--food);font-size:14px;color:var(--mut)}
 .leg a{color:var(--g);font-weight:600;margin-left:6px}
+/* 360도 */
+.pano{position:absolute;left:12px;bottom:56px;z-index:2;min-height:40px;padding:0 14px;border-radius:20px;border:0;background:#000a;color:#fff;font-size:14px;font-weight:700;cursor:pointer;backdrop-filter:blur(4px)}
+.pano::before{content:"◎ ";color:var(--sun)}
+.pc{position:relative}.p360{position:absolute;left:8px;top:8px;z-index:2;padding:2px 8px;border-radius:9px;background:#000b;color:var(--sun);font-size:12px;font-weight:700}
+#pv{position:fixed;inset:0;z-index:100;background:#000}
+#pvv{position:absolute;inset:0}
+.pvh{position:absolute;left:0;right:0;top:0;display:flex;gap:10px;align-items:baseline;padding:16px 70px 24px 16px;background:linear-gradient(#000b,#0000);color:#fff;pointer-events:none}
+.pvh b{font:400 22px Jua,sans-serif}.pvh span{font-size:14px;opacity:.85}.pvh .x{pointer-events:auto}
+.pvt{position:absolute;left:0;right:0;bottom:44px;display:flex;gap:8px;overflow-x:auto;padding:0 12px}
+.pvt button{flex:none;min-height:38px;padding:0 14px;border-radius:19px;border:1.5px solid #fff6;background:#0008;color:#fff;font-size:14px;cursor:pointer}.pvt button.on{background:var(--food);border-color:var(--food)}
+.pvm{position:absolute;left:0;right:0;bottom:8px;text-align:center;color:#fffa;font-size:13px;margin:0;pointer-events:none}
+#pv .pnlm-controls-container{top:72px;left:12px}
