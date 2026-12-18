@@ -1,6 +1,6 @@
 {
 const RG=Object.entries(REGIONS),B=RG.find(([,r])=>r.geo)[1],GEO=B.geo;
-const P=RG.flatMap(([k,r])=>r.parks.map(x=>[x,k,r])).map(([[n,a,m,la,lo,f,d],rk,r],i)=>({i,n,a,m,la,lo,f,d,rk,rn:r.name,ra:r.addr,kw:r.kw}));
+const P=RG.flatMap(([k,r])=>r.parks.map(x=>[x,k,r])).map(([[n,a,m,la,lo,f,d,img,tel],rk,r],i)=>({i,n,a,m,la,lo,f,d,img,tel,rk,rn:r.name,ra:r.addr,kw:r.kw,ex:r.exact}));
 let rsel="all";
 
 const F={pl:"놀이터",wc:"화장실",fo:"분수대",wa:"음수대",st:"야외무대",pk:"주차장"};
@@ -17,7 +17,7 @@ const L=RG.flatMap(([,r])=>r.stations||[]);
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
-const NS=/\/gimpo\//.test(location.pathname)?"gimpo":"ilsan";
+const NS=(location.pathname.match(/\/(gimpo|seoul)\//)||[,"ilsan"])[1];
 let fav=store.get(NS+"-fav",[]),memos=store.get(NS+"-memo",{}),on=new Set(),sel=null,open_=null;
 const X=lo=>(lo-GEO.minx)*GEO.k*GEO.S+GEO.pad, Y=la=>(GEO.maxy-la)*GEO.S+GEO.pad;
 const home={...B.home};let vb={...home};
@@ -41,7 +41,9 @@ function scene(p,W=320,H=180){
   return `<svg class="sc" viewBox="0 0 ${W} ${H}" aria-hidden="true">${s}</svg>`;
 }
 
-const pic=(p,W,H)=>p.img?`<img class="sc" src="${esc(p.img)}" alt="${esc(p.n)} 사진" loading="lazy">`:scene(p,W,H);
+const pic=(p,W,H)=>p.img?`<img class="sc" src="${esc(p.img)}" alt="${esc(p.n)} 사진" loading="lazy" referrerpolicy="no-referrer" data-i="${p.i}" onerror="__imgf(this)">`:scene(p,W,H);
+window.__imgf=el=>{const p=P[+el.dataset.i],th=el.parentNode;if(p)p.img="";el.remove();if(p&&K&&th&&th.classList.contains("th"))kCard(p)};
+const ar=p=>p.m?` · ${p.m>=10000?(p.m/10000).toFixed(1)+"만":p.m.toLocaleString()}㎡`:"";
 function match(p){if(rsel!="all"&&p.rk!=rsel)return false;const q=$("#q").value.trim();if(q&&!(p.n+p.a).includes(q))return false;for(const k of on)if(!p.f[k])return false;return true}
 
 function drawMap(){
@@ -66,13 +68,13 @@ function drawMap(){
 function drawCards(){
   const vis=P.filter(match).sort((a,b)=>fav.includes(b.i)-fav.includes(a.i)||b.m-a.m);
   $("#count").textContent=`공원 ${vis.length}곳`;
-  $("#cards").innerHTML=vis.map(p=>`<button class="pc${sel===p.i?" sel":""}" data-i="${p.i}" id="c${p.i}"><span class="th" id="th${p.i}">${p.thumb||(K?"":pic(p,200,200))}</span><span class="t"><h3>${esc(p.n)}${fav.includes(p.i)?' <span class="fav">★</span>':""}</h3><span class="m">${esc(p.a.split(" ")[0])} · ${(p.m/10000).toFixed(1)}만㎡${p.fc!=null?` · <b class="fc">음식점 ${p.fc}곳</b>`:""}</span><span class="desc">${esc(p.d)}</span><span class="ics">${Object.keys(p.f).map(k=>`<i>${ic(k,18)}${F[k]}</i>`).join("")||'<i class="walk">산책로</i>'}</span></span></button>`).join("")||'<p class="empty">조건에 맞는 공원이 없어요. 필터를 줄여 보세요.</p>';
+  $("#cards").innerHTML=vis.map(p=>`<button class="pc${sel===p.i?" sel":""}" data-i="${p.i}" id="c${p.i}"><span class="th" id="th${p.i}">${p.thumb||(K?"":pic(p,200,200))}</span><span class="t"><h3>${esc(p.n)}${fav.includes(p.i)?' <span class="fav">★</span>':""}</h3><span class="m">${esc(p.ex?p.rn.replace(/^서울 /,''):p.a.split(" ")[0])}${ar(p)}${p.fc!=null?` · <b class="fc">음식점 ${p.fc}곳</b>`:""}</span><span class="desc">${esc(p.d)}</span><span class="ics">${Object.keys(p.f).map(k=>`<i>${ic(k,18)}${F[k]}</i>`).join("")||'<i class="walk">산책로</i>'}</span></span></button>`).join("")||'<p class="empty">조건에 맞는 공원이 없어요. 필터를 줄여 보세요.</p>';
 }
 // 카드가 보일 때 위성사진 썸네일과 주변 맛집 수를 불러옴
 function kCard(p){
   if(!K||!p.ll)return;
   const th=document.getElementById("th"+p.i);
-  if(th&&!p.thumb&&!p.thBusy){p.thBusy=1;try{new kakao.maps.StaticMap(th,{center:p.ll,level:p.m>40000?4:3,mapTypeId:kakao.maps.MapTypeId.SKYVIEW,marker:false});setTimeout(()=>{p.thumb=th.innerHTML},800)}catch(e){}}
+  if(th&&!p.img&&!p.thumb&&!p.thBusy){p.thBusy=1;try{new kakao.maps.StaticMap(th,{center:p.ll,level:p.m>40000?4:3,mapTypeId:kakao.maps.MapTypeId.SKYVIEW,marker:false});setTimeout(()=>{p.thumb=th.innerHTML},800)}catch(e){}}
   if(p.fc==null&&!p.fcBusy){p.fcBusy=1;new kakao.maps.services.Places().categorySearch("FD6",(r,st,pg)=>{p.fc=st===kakao.maps.services.Status.OK?pg.totalCount:0;const m=document.querySelector("#c"+p.i+" .m");if(m&&!m.querySelector(".fc"))m.insertAdjacentHTML("beforeend",` · <b class="fc">음식점 ${p.fc}곳</b>`)},{location:p.ll,radius:500})}
 }
 function chips(){$("#chips").innerHTML=Object.keys(F).filter(k=>P.some(p=>p.f[k])).map(k=>`<button data-k="${k}" aria-pressed="${on.has(k)}">${ic(k)}${F[k]}</button>`).join("")}
@@ -83,9 +85,9 @@ const nav=(site,q)=>site=="n"?"https://map.naver.com/p/search/"+encodeURICompone
 function openP(i){
   const p=P[i];open_=i;focusPark(i,false);
   const mine=memos[i]||[];
-  $("#pane").innerHTML=`<div class="hero">${K?'<div class="sky" id="sky"></div>':pic(p,640,320)}<h2 id="pt">${esc(p.n)}</h2><button class="x" id="cl" aria-label="닫기">×</button></div>
+  $("#pane").innerHTML=`<div class="hero">${K&&!p.img?'<div class="sky" id="sky"></div>':pic(p,640,320)}<h2 id="pt">${esc(p.n)}</h2><button class="x" id="cl" aria-label="닫기">×</button></div>
   <div class="body">
-  <div class="meta">${esc(p.rn)} ${esc(p.a)} · ${p.m.toLocaleString()}㎡</div>
+  <div class="meta">${p.ex?esc(p.a):esc(p.rn)+" "+esc(p.a)}${p.m?" · "+p.m.toLocaleString()+"㎡":""}${p.tel?" · 문의 "+esc(p.tel):""}</div>
   <p>${esc(p.d)}</p>
   <div class="row pinfo" id="pinfo"></div>
   <div class="row"><a class="btn pri" href="${nav("n","고양 "+p.n)}" target="_blank" rel="noopener">네이버지도 길찾기</a><a class="btn" href="${nav("k","고양 "+p.n)}" target="_blank" rel="noopener">카카오맵</a><button class="btn" id="fv">${fav.includes(i)?"★ 즐겨찾기 해제":"☆ 즐겨찾기"}</button></div>
@@ -120,6 +122,7 @@ const geoCache=store.get("ilsan-geo2",{});
 function locate(p,geo){
   return new Promise(res=>{
     const done=(la,lo)=>{p.la=la;p.lo=lo;p.ll=new kakao.maps.LatLng(la,lo);res()};
+    if(p.ex)return done(p.la,p.lo);
     if(geoCache[p.n])return done(...geoCache[p.n]);
     const ad=p.ra+p.a.replace(/ 외.*| 일원.*| ·.*| \(.*/,"");
     const ok=(y,x)=>{geoCache[p.n]=[+y,+x];store.set("ilsan-geo2",geoCache);done(+y,+x)};

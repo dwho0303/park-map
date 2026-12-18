@@ -27,3 +27,7 @@
 ## 김포 공원 지도
 
 `gimpo/` 폴더에 따로 있는 앱입니다 (https://dwho0303.github.io/park-map/gimpo/). 공원 46곳과 시설은 [김포i 공원 나들이](https://www.gimpoi.com/park/)를 바탕으로 정리했습니다.
+
+## 서울 공원 지도
+
+`seoul/` 폴더 (https://dwho0303.github.io/park-map/seoul/). 서울시 열린데이터광장 "서울시 주요 공원현황" 131곳(좌표·사진 포함).
