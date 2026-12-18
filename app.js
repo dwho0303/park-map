@@ -65,14 +65,14 @@ function drawMap(){
 function drawCards(){
   const vis=P.filter(match).sort((a,b)=>fav.includes(b.i)-fav.includes(a.i)||b.m-a.m);
   $("#count").textContent=`공원 ${vis.length}곳`;
-  $("#cards").innerHTML=vis.map(p=>`<button class="pc${sel===p.i?" sel":""}" data-i="${p.i}" id="c${p.i}"><span class="th" id="th${p.i}">${p.thumb||(K?"":pic(p,200,200))}</span><span class="t"><h3>${esc(p.n)}${fav.includes(p.i)?' <span class="fav">★</span>':""}</h3><span class="m">${esc(p.a.split(" ")[0])} · ${(p.m/10000).toFixed(1)}만㎡${p.fc!=null?` · <b class="fc">맛집 ${p.fc}곳</b>`:""}</span><span class="desc">${esc(p.d)}</span><span class="ics">${Object.keys(p.f).map(k=>`<i>${ic(k,18)}${F[k]}</i>`).join("")||'<i class="walk">산책로</i>'}</span></span></button>`).join("")||'<p class="empty">조건에 맞는 공원이 없어요. 필터를 줄여 보세요.</p>';
+  $("#cards").innerHTML=vis.map(p=>`<button class="pc${sel===p.i?" sel":""}" data-i="${p.i}" id="c${p.i}"><span class="th" id="th${p.i}">${p.thumb||(K?"":pic(p,200,200))}</span><span class="t"><h3>${esc(p.n)}${fav.includes(p.i)?' <span class="fav">★</span>':""}</h3><span class="m">${esc(p.a.split(" ")[0])} · ${(p.m/10000).toFixed(1)}만㎡${p.fc!=null?` · <b class="fc">음식점 ${p.fc}곳</b>`:""}</span><span class="desc">${esc(p.d)}</span><span class="ics">${Object.keys(p.f).map(k=>`<i>${ic(k,18)}${F[k]}</i>`).join("")||'<i class="walk">산책로</i>'}</span></span></button>`).join("")||'<p class="empty">조건에 맞는 공원이 없어요. 필터를 줄여 보세요.</p>';
 }
 // 카드가 보일 때 위성사진 썸네일과 주변 맛집 수를 불러옴
 function kCard(p){
   if(!K||!p.ll)return;
   const th=document.getElementById("th"+p.i);
   if(th&&!p.thumb&&!p.thBusy){p.thBusy=1;try{new kakao.maps.StaticMap(th,{center:p.ll,level:p.m>40000?4:3,mapTypeId:kakao.maps.MapTypeId.SKYVIEW,marker:false});setTimeout(()=>{p.thumb=th.innerHTML},800)}catch(e){}}
-  if(p.fc==null&&!p.fcBusy){p.fcBusy=1;new kakao.maps.services.Places().categorySearch("FD6",(r,st,pg)=>{p.fc=st===kakao.maps.services.Status.OK?pg.totalCount:0;const m=document.querySelector("#c"+p.i+" .m");if(m&&!m.querySelector(".fc"))m.insertAdjacentHTML("beforeend",` · <b class="fc">맛집 ${p.fc}곳</b>`)},{location:p.ll,radius:500})}
+  if(p.fc==null&&!p.fcBusy){p.fcBusy=1;new kakao.maps.services.Places().categorySearch("FD6",(r,st,pg)=>{p.fc=st===kakao.maps.services.Status.OK?pg.totalCount:0;const m=document.querySelector("#c"+p.i+" .m");if(m&&!m.querySelector(".fc"))m.insertAdjacentHTML("beforeend",` · <b class="fc">음식점 ${p.fc}곳</b>`)},{location:p.ll,radius:500})}
 }
 function chips(){$("#chips").innerHTML=Object.keys(F).map(k=>`<button data-k="${k}" aria-pressed="${on.has(k)}">${ic(k)}${F[k]}</button>`).join("")}
 function all(){drawMap();drawCards()}
@@ -91,7 +91,7 @@ function openP(i){
   <h4>공원 시설</h4>
   ${Object.keys(p.f).length?`<div class="fac">${Object.entries(p.f).map(([k,v])=>`<div>${ic(k,40)}${F[k]}<b>${v}곳</b></div>`).join("")}</div>`:'<p class="meta">시청 자료에 등록된 편의시설이 없어요. 산책로 위주의 공원이에요.</p>'}
   <h4>주변 맛집</h4>
-  <div class="foodbox">${K?`<div class="tabs"><button class="btn food" data-cat="FD6">음식점</button><button class="btn" data-cat="CE7">카페</button></div><ol id="near"><li class="meta">주변 가게를 찾는 중…</li></ol>`:`<p>지도앱에서 지금 영업 중인 주변 맛집을 바로 찾아 줘요.</p>`}
+  <div class="foodbox">${K?`<p class="gnote">${GKEY?`구글 평점 ${MINR}.0 이상, 리뷰 ${MINN}개 이상인 곳만 보여요.`:""}</p><div class="tabs"><button class="btn food" data-cat="FD6">음식점</button><button class="btn" data-cat="CE7">카페</button></div><ol id="near"><li class="meta">주변 가게를 찾는 중…</li></ol>`:`<p>지도앱에서 지금 영업 중인 주변 맛집을 바로 찾아 줘요.</p>`}
   <div class="row" style="margin-top:0"><a class="btn food" href="${nav("n",p.n+" 일산 맛집")}" target="_blank" rel="noopener">네이버 맛집</a><a class="btn" href="${nav("k",p.n+" 일산 맛집")}" target="_blank" rel="noopener">카카오 맛집</a><a class="btn" href="${nav("n",p.n+" 일산 카페")}" target="_blank" rel="noopener">주변 카페</a></div>
   <form class="memo" id="mf"><input id="mi" maxlength="60" placeholder="내가 가 본 맛집 메모" aria-label="맛집 메모"><button class="btn food">추가</button></form>
   <ul id="mine">${mine.map((m,j)=>`<li><span>${esc(m)}</span><button data-j="${j}">지우기</button></li>`).join("")}</ul></div>
@@ -134,14 +134,41 @@ function placeInfo(p){
   },{location:p.ll,radius:2000,sort:kakao.maps.services.SortBy.DISTANCE});
 }
 let nearMk=[];
+// 주변 가게: 구글 키가 있으면 구글 평점 4.0 이상만, 없으면 카카오 거리순
+const GKEY=(window.CONFIG||{}).GOOGLE_KEY||"",MINR=4,MINN=10;
+let gReady=null;
+function gLoad(){
+  if(!GKEY)return Promise.reject();
+  return gReady??=new Promise((ok,no)=>{window.__gok=ok;const sc=document.createElement("script");sc.src="https://maps.googleapis.com/maps/api/js?key="+encodeURIComponent(GKEY)+"&v=weekly&loading=async&libraries=places&language=ko&region=KR&callback=__gok";sc.onerror=no;document.head.append(sc)});
+}
+const dist=(a,b,c,d)=>Math.round(6371000*2*Math.asin(Math.sqrt(Math.sin((c-a)*Math.PI/360)**2+Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin((d-b)*Math.PI/360)**2)));
+function showNear(p,list,google){
+  const ol=$("#near");if(!ol||open_!==p.i)return;
+  nearMk.forEach(m=>m.setMap(null));nearMk=[];
+  if(!list.length){ol.innerHTML=`<li class="meta">${google?`반경 800m 안에 평점 ${MINR}.0 이상 가게가 없어요.`:"반경 800m 안에서 찾지 못했어요."} 아래 버튼으로 넓게 찾아보세요.</li>`;return}
+  ol.innerHTML=list.map(x=>`<li><a href="${esc(x.url)}" target="_blank" rel="noopener"><b>${esc(x.name)}</b><span>${x.r?`<em class="star">★ ${x.r.toFixed(1)}</em> (${x.n.toLocaleString()}) · `:""}${esc(x.cat||"")}${x.cat?" · ":""}${x.d}m</span></a></li>`).join("")+(google?'<li class="gattr">평점: Google 지도</li>':"");
+  if(K)list.forEach(x=>{const m=new kakao.maps.CustomOverlay({position:new kakao.maps.LatLng(x.la,x.lo),content:`<div class="kfood" title="${esc(x.name)}"></div>`,yAnchor:.5});m.setMap(K.map);nearMk.push(m)});
+}
 function near(p,cat){
   const ol=$("#near");if(!ol)return;ol.innerHTML='<li class="meta">주변 가게를 찾는 중…</li>';
-  nearMk.forEach(m=>m.setMap(null));nearMk=[];
+  if(GKEY){
+    const ck="gnear:"+p.n+":"+cat,c=store.get(ck,null);
+    if(c&&Date.now()-c.t<86400000)return showNear(p,c.l,true);
+    gLoad().then(async()=>{
+      const{Place,SearchNearbyRankPreference}=await google.maps.importLibrary("places");
+      const{places}=await Place.searchNearby({fields:["displayName","rating","userRatingCount","location","googleMapsURI","primaryTypeDisplayName"],locationRestriction:{center:{lat:p.la,lng:p.lo},radius:800},includedPrimaryTypes:cat=="FD6"?["restaurant"]:["cafe"],maxResultCount:20,rankPreference:SearchNearbyRankPreference.POPULARITY,language:"ko",region:"kr"});
+      const l=(places||[]).filter(x=>(x.rating||0)>=MINR&&(x.userRatingCount||0)>=MINN).map(x=>({name:x.displayName,r:x.rating,n:x.userRatingCount,cat:x.primaryTypeDisplayName||"",url:x.googleMapsURI,la:x.location.lat(),lo:x.location.lng(),d:dist(p.la,p.lo,x.location.lat(),x.location.lng())})).sort((a,b)=>b.r-a.r||b.n-a.n).slice(0,12);
+      store.set(ck,{t:Date.now(),l});showNear(p,l,true);
+    }).catch(()=>kNear(p,cat));
+    return;
+  }
+  kNear(p,cat);
+}
+function kNear(p,cat){
+  if(!K)return;
   new kakao.maps.services.Places().categorySearch(cat,(r,st)=>{
-    if(open_!==p.i)return;
-    if(st!==kakao.maps.services.Status.OK||!r.length){ol.innerHTML='<li class="meta">반경 800m 안에서 찾지 못했어요. 아래 버튼으로 넓게 찾아보세요.</li>';return}
-    ol.innerHTML=r.slice(0,12).map(x=>`<li><a href="${esc(x.place_url)}" target="_blank" rel="noopener"><b>${esc(x.place_name)}</b><span>${esc((x.category_name||"").split(" > ").slice(-1)[0])} · ${x.distance}m</span></a></li>`).join("");
-    r.slice(0,12).forEach(x=>{const m=new kakao.maps.CustomOverlay({position:new kakao.maps.LatLng(+x.y,+x.x),content:`<div class="kfood" title="${esc(x.place_name)}"></div>`,yAnchor:.5});m.setMap(K.map);nearMk.push(m)});
+    const l=st===kakao.maps.services.Status.OK?r.slice(0,12).map(x=>({name:x.place_name,cat:(x.category_name||"").split(" > ").slice(-1)[0],url:x.place_url,la:+x.y,lo:+x.x,d:+x.distance})):[];
+    showNear(p,l,false);
   },{location:p.ll,radius:800,sort:kakao.maps.services.SortBy.DISTANCE});
 }
 function kInit(){
