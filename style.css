@@ -95,3 +95,20 @@ svg text{font-family:"Noto Sans KR",sans-serif}
 .kfail{position:absolute;left:12px;right:68px;top:12px;z-index:4;background:#ff6a3d;color:#fff;font-size:14px;line-height:1.4;padding:10px 12px;border-radius:12px;box-shadow:0 2px 8px #0004}
 .pc img.sc,.hero img.sc{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}.hero img.sc{aspect-ratio:16/8}
 .pinfo{align-items:center}.pinfo .meta{font-size:13px}
+/* 정보형 카드 */
+.pc{display:grid!important;grid-template-columns:112px minmax(0,1fr);align-items:stretch;width:min(86vw,360px)}
+.pc .th{position:relative;display:block;background:light-dark(#dfe8d4,#21372a);overflow:hidden;min-height:132px}
+.pc .th>*{position:absolute!important;inset:0;width:100%!important;height:100%!important}
+.pc .th img{object-fit:cover}
+.pc .th svg.sc{aspect-ratio:auto;height:100%}
+.pc .t{padding:12px 12px 12px 14px;display:flex;flex-direction:column;gap:4px}
+.pc h3{font-size:20px}
+.pc .desc{font-size:13.5px;line-height:1.45;color:var(--ink);opacity:.85;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pc .ics{margin-top:4px;gap:4px}
+.pc .ics i{width:auto;height:auto;display:inline-flex;align-items:center;gap:3px;font-style:normal;font-size:12px;padding:3px 7px 3px 4px;border-radius:8px}
+.pc .ics i svg{width:18px;height:18px}
+.pc .ics i.walk{padding:3px 8px}
+.fc{color:var(--food);font-weight:700}
+.sky{width:100%;aspect-ratio:16/8;background:#21372a}
+.sky>*{width:100%!important;height:100%!important}
+@media(min-width:900px){.cards .pc{width:auto!important}}

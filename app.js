@@ -63,7 +63,14 @@ function drawMap(){
 function drawCards(){
   const vis=P.filter(match).sort((a,b)=>fav.includes(b.i)-fav.includes(a.i)||b.m-a.m);
   $("#count").textContent=`공원 ${vis.length}곳`;
-  $("#cards").innerHTML=vis.map(p=>`<button class="pc${sel===p.i?" sel":""}" data-i="${p.i}" id="c${p.i}">${pic(p)}<span class="t"><h3>${esc(p.n)}${fav.includes(p.i)?' <span class="fav">★</span>':""}</h3><span class="m">${esc(p.a.split(" ")[0])} · ${(p.m/10000).toFixed(1)}만㎡</span><span class="ics">${Object.keys(p.f).map(k=>`<i title="${F[k]}">${ic(k)}</i>`).join("")||'<span class="m">산책로 위주</span>'}</span></span></button>`).join("")||'<p class="empty">조건에 맞는 공원이 없어요. 필터를 줄여 보세요.</p>';
+  $("#cards").innerHTML=vis.map(p=>`<button class="pc${sel===p.i?" sel":""}" data-i="${p.i}" id="c${p.i}"><span class="th" id="th${p.i}">${p.thumb||(K?"":pic(p,200,200))}</span><span class="t"><h3>${esc(p.n)}${fav.includes(p.i)?' <span class="fav">★</span>':""}</h3><span class="m">${esc(p.a.split(" ")[0])} · ${(p.m/10000).toFixed(1)}만㎡${p.fc!=null?` · <b class="fc">맛집 ${p.fc}곳</b>`:""}</span><span class="desc">${esc(p.d)}</span><span class="ics">${Object.keys(p.f).map(k=>`<i>${ic(k,18)}${F[k]}</i>`).join("")||'<i class="walk">산책로</i>'}</span></span></button>`).join("")||'<p class="empty">조건에 맞는 공원이 없어요. 필터를 줄여 보세요.</p>';
+}
+// 카드가 보일 때 위성사진 썸네일과 주변 맛집 수를 불러옴
+function kCard(p){
+  if(!K||!p.ll)return;
+  const th=document.getElementById("th"+p.i);
+  if(th&&!p.thumb&&!p.thBusy){p.thBusy=1;try{new kakao.maps.StaticMap(th,{center:p.ll,level:p.m>40000?4:3,mapTypeId:kakao.maps.MapTypeId.SKYVIEW,marker:false});setTimeout(()=>{p.thumb=th.innerHTML},800)}catch(e){}}
+  if(p.fc==null&&!p.fcBusy){p.fcBusy=1;new kakao.maps.services.Places().categorySearch("FD6",(r,st,pg)=>{p.fc=st===kakao.maps.services.Status.OK?pg.totalCount:0;const m=document.querySelector("#c"+p.i+" .m");if(m&&!m.querySelector(".fc"))m.insertAdjacentHTML("beforeend",` · <b class="fc">맛집 ${p.fc}곳</b>`)},{location:p.ll,radius:500})}
 }
 function chips(){$("#chips").innerHTML=Object.keys(F).map(k=>`<button data-k="${k}" aria-pressed="${on.has(k)}">${ic(k)}${F[k]}</button>`).join("")}
 function all(){drawMap();drawCards()}
@@ -73,7 +80,7 @@ const nav=(site,q)=>site=="n"?"https://map.naver.com/p/search/"+encodeURICompone
 function openP(i){
   const p=P[i];open_=i;focusPark(i,false);
   const mine=memos[i]||[];
-  $("#pane").innerHTML=`<div class="hero">${pic(p,640,320)}<h2 id="pt">${esc(p.n)}</h2><button class="x" id="cl" aria-label="닫기">×</button></div>
+  $("#pane").innerHTML=`<div class="hero">${K?'<div class="sky" id="sky"></div>':pic(p,640,320)}<h2 id="pt">${esc(p.n)}</h2><button class="x" id="cl" aria-label="닫기">×</button></div>
   <div class="body">
   <div class="meta">${esc(R.name)} ${esc(p.a)} · ${p.m.toLocaleString()}㎡</div>
   <p>${esc(p.d)}</p>
@@ -87,7 +94,7 @@ function openP(i){
   <form class="memo" id="mf"><input id="mi" maxlength="60" placeholder="내가 가 본 맛집 메모" aria-label="맛집 메모"><button class="btn food">추가</button></form>
   <ul id="mine">${mine.map((m,j)=>`<li><span>${esc(m)}</span><button data-j="${j}">지우기</button></li>`).join("")}</ul></div>
   <p class="src">시설 정보: <a href="https://www.goyang.go.kr/www/www03/www03_9/www03_9_3.jsp" target="_blank" rel="noopener">고양시청 근린공원현황</a>. 그림은 시설을 바탕으로 그린 일러스트예요. 메모와 즐겨찾기는 이 기기에만 저장돼요.</p></div>`;
-  $("#sheet").classList.add("on");$("#sheet").setAttribute("aria-hidden","false");$("#cl").focus();if(K){near(p,"FD6");placeInfo(p)}
+  $("#sheet").classList.add("on");$("#sheet").setAttribute("aria-hidden","false");$("#cl").focus();if(K){near(p,"FD6");placeInfo(p);try{new kakao.maps.StaticMap($("#sky"),{center:p.ll,level:p.m>40000?4:3,mapTypeId:kakao.maps.MapTypeId.HYBRID,marker:{position:p.ll}})}catch(e){}}
 }
 let closeP=function(){$("#sheet").classList.remove("on");$("#sheet").setAttribute("aria-hidden","true");open_=null;drawCards();focusPark(sel,false)}
 
@@ -149,7 +156,7 @@ function kInit(){
   const geo=new kakao.maps.services.Geocoder();
   Promise.all(P.map(p=>locate(p,geo))).then(()=>{
     for(const p of P){p.ov=new kakao.maps.CustomOverlay({position:p.ll,content:kPin(p),yAnchor:.85,clickable:true});p.ov.setMap(map)}
-    kDraw();
+    kDraw();drawCards();
   });
 }
 const _close=closeP;closeP=function(){nearMk.forEach(m=>m.setMap(null));nearMk=[];_close()};
@@ -181,7 +188,7 @@ $("#pane").addEventListener("click",e=>{
   const d=e.target.closest("button[data-j]");if(d){memos[open_].splice(+d.dataset.j,1);store.set("ilsan-memo",memos);openP(open_)}});
 $("#pane").addEventListener("submit",e=>{e.preventDefault();const v=$("#mi").value.trim();if(!v)return;(memos[open_]=memos[open_]||[]).push(v);store.set("ilsan-memo",memos);openP(open_);$("#mi").focus()});
 // 카드를 넘기면 지도 핀도 같이 표시
-const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting&&e.intersectionRatio>.7&&innerWidth<900)focusPark(+e.target.dataset.i,false)},{root:$("#cards"),threshold:[.7]});
+const io=new IntersectionObserver(es=>{for(const e of es){if(e.isIntersecting)kCard(P[+e.target.dataset.i]);if(e.isIntersecting&&e.intersectionRatio>.7&&innerWidth<900)focusPark(+e.target.dataset.i,false)}},{root:$("#cards"),threshold:[0,.7]});
 const mo=new MutationObserver(()=>{io.disconnect();document.querySelectorAll(".pc").forEach(c=>io.observe(c))});mo.observe($("#cards"),{childList:true});
 // 화면 비율에 맞춰 처음 보이는 범위
 const fit=()=>{const r=map.getBoundingClientRect();if(!r.width)return;const a=r.height/r.width,cx=home.x+home.w/2,cy=home.y+home.h/2;let w=home.w,h=w*a;if(h<home.h){h=home.h;w=h/a}vb={x:cx-w/2,y:cy-h/2,w,h};drawMap()};
