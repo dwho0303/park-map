@@ -30,4 +30,4 @@
 
 ## 서울 공원 지도
 
-`seoul/` 폴더 (https://dwho0303.github.io/park-map/seoul/). 서울시 열린데이터광장 "서울시 주요 공원현황" 131곳(좌표·사진 포함).
+`seoul/` 폴더 (https://dwho0303.github.io/park-map/seoul/). 서울시 열린데이터광장 "서울시 주요 공원현황" 131곳(좌표·사진·소개·시설·오시는 길 포함)과 한강공원 11곳.

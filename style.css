@@ -121,3 +121,10 @@ svg text{font-family:"Noto Sans KR",sans-serif}
 .gattr{font-size:12px;color:var(--mut);text-align:end;padding:2px 4px}
 [hidden]{display:none!important}
 .rg{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.rg button{flex:none}
+.long{font-size:15px;line-height:1.65;margin:0}
+.eq{display:grid;gap:8px}
+.eqg{display:grid;grid-template-columns:88px minmax(0,1fr);gap:10px;padding:10px 12px;border-radius:12px;background:light-dark(#e8f3e7,#21372a);font-size:14px}
+.eqg b{color:var(--g)}
+.more{margin-top:14px;border:1.5px solid var(--line);border-radius:14px;padding:0 14px}
+.more summary{min-height:48px;display:flex;align-items:center;font-weight:700;cursor:pointer}
+.more p{padding-bottom:14px}

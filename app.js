@@ -1,6 +1,6 @@
 {
 const RG=Object.entries(REGIONS),B=RG.find(([,r])=>r.geo)[1],GEO=B.geo;
-const P=RG.flatMap(([k,r])=>r.parks.map(x=>[x,k,r])).map(([[n,a,m,la,lo,f,d,img,tel],rk,r],i)=>({i,n,a,m,la,lo,f,d,img,tel,rk,rn:r.name,ra:r.addr,kw:r.kw,ex:r.exact}));
+const P=RG.flatMap(([k,r])=>r.parks.map(x=>[x,k,r])).map(([[n,a,m,la,lo,f,d,img,tel,x],rk,r],i)=>({i,n,a,m,la,lo,f,d,img,tel,x,rk,rn:r.name,ra:r.addr,kw:r.kw,ex:r.exact}));
 let rsel="all";
 
 const F={pl:"놀이터",wc:"화장실",fo:"분수대",wa:"음수대",st:"야외무대",pk:"주차장"};
@@ -43,6 +43,17 @@ function scene(p,W=320,H=180){
 
 const pic=(p,W,H)=>p.img?`<img class="sc" src="${esc(p.img)}" alt="${esc(p.n)} 사진" loading="lazy" referrerpolicy="no-referrer" data-i="${p.i}" onerror="__imgf(this)">`:scene(p,W,H);
 window.__imgf=el=>{const p=P[+el.dataset.i],th=el.parentNode;if(p)p.img="";el.remove();if(p&&K&&th&&th.classList.contains("th"))kCard(p)};
+function more(p){
+  const x=p.x;if(!x)return"";
+  const sq=t=>(t||"").replace(/([가-힣]) ([가-힣]) 시 설/g,"$1$2시설").replace(/(^|\s)([가-힣]) ([가-힣])(?= ?:)/g,"$1$2$3");
+  const eq=sq(x.equip).split(/\s+(?=[가-힣]+시설\s*:)/).map(t=>t.split(/\s*:\s*/)).filter(a=>a[1]).map(([k,v])=>`<div class="eqg"><b>${esc(k)}</b><span>${esc(v)}</span></div>`).join("");
+  return `${x.intro&&x.intro!==p.d?`<h4>공원 소개</h4><p class="long">${esc(x.intro)}</p>`:""}
+  ${eq?`<h4>시설 자세히</h4><div class="eq">${eq}</div>`:x.equip?`<h4>시설 자세히</h4><p class="long">${esc(x.equip)}</p>`:""}
+  ${x.plants?`<h4>주요 식물</h4><p class="long">${esc(sq(x.plants))}</p>`:""}
+  ${x.road?`<details class="more"><summary>오시는 길</summary><p class="long">${esc(x.road)}</p></details>`:""}
+  ${x.refer?`<details class="more"><summary>이용할 때 알아 둘 점</summary><p class="long">${esc(x.refer)}</p></details>`:""}
+  ${x.open||x.url||x.guide?`<div class="row">${x.open?`<span class="meta">개원 ${esc(x.open)}</span>`:""}${x.url?`<a class="btn" href="${esc(x.url)}" target="_blank" rel="noopener">공원 홈페이지</a>`:""}${x.guide?`<a class="btn" href="${esc(x.guide)}" target="_blank" rel="noopener">공원 안내도</a>`:""}</div>`:""}`;
+}
 const ar=p=>p.m?` · ${p.m>=10000?(p.m/10000).toFixed(1)+"만":p.m.toLocaleString()}㎡`:"";
 function match(p){if(rsel!="all"&&p.rk!=rsel)return false;const q=$("#q").value.trim();if(q&&!(p.n+p.a).includes(q))return false;for(const k of on)if(!p.f[k])return false;return true}
 
@@ -57,7 +68,7 @@ function drawMap(){
   const ln=(a,c,w)=>`<polyline points="${a.map(n=>{const l=L.find(x=>x[0]==n);return X(l[2])+","+Y(l[1])}).join(" ")}" fill="none" stroke="${c}" stroke-width="${w*z}" stroke-linecap="round" stroke-linejoin="round"/>`;
   s+=RG.flatMap(([,r])=>r.lines||[]).map(([a,c])=>ln(a,c,5)).join("");
   s+=L.map(([n,la,lo])=>`<circle cx="${X(lo)}" cy="${Y(la)}" r="${5*z}" fill="#fff" stroke="#555" stroke-width="${2*z}"/><text x="${X(lo)+8*z}" y="${Y(la)+14*z}" font-size="${11*z}" fill="var(--mut)" font-weight="500">${n}</text>`).join("");
-  s+=P.map(p=>{const v=vis.has(p.i),r=(9+Math.sqrt(Math.min(p.m,150000))/22)*Math.sqrt(z),x=X(p.lo),y=Y(p.la),on_=sel===p.i;
+  s+=P.map(p=>{const v=vis.has(p.i),r=(9+Math.sqrt(Math.min(p.m||150000,150000))/22)*Math.sqrt(z),x=X(p.lo),y=Y(p.la),on_=sel===p.i;
     return `<g class="pin${on_?" sel":""}" data-i="${p.i}" style="opacity:${v?1:.15}" role="button" aria-label="${esc(p.n)}"><circle class="ring" cx="${x}" cy="${y-r*.4}" r="${r*1.9}" fill="#ff6a3d33" stroke="#ff6a3d" stroke-width="${2*z}"/>
     <ellipse cx="${x}" cy="${y+r*.55}" rx="${r*1.1}" ry="${r*.3}" fill="#0002"/>
     <rect x="${x-r*.12}" y="${y-r*.2}" width="${r*.24}" height="${r*.75}" fill="#7a5132"/>
@@ -66,7 +77,7 @@ function drawMap(){
   const m=$("#map");m.innerHTML=s;m.setAttribute("viewBox",`${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
 }
 function drawCards(){
-  const vis=P.filter(match).sort((a,b)=>fav.includes(b.i)-fav.includes(a.i)||b.m-a.m);
+  const vis=P.filter(match).sort((a,b)=>fav.includes(b.i)-fav.includes(a.i)||(b.m||150000)-(a.m||150000));
   $("#count").textContent=`공원 ${vis.length}곳`;
   $("#cards").innerHTML=vis.map(p=>`<button class="pc${sel===p.i?" sel":""}" data-i="${p.i}" id="c${p.i}"><span class="th" id="th${p.i}">${p.thumb||(K?"":pic(p,200,200))}</span><span class="t"><h3>${esc(p.n)}${fav.includes(p.i)?' <span class="fav">★</span>':""}</h3><span class="m">${esc(p.ex?p.rn.replace(/^서울 /,''):p.a.split(" ")[0])}${ar(p)}${p.fc!=null?` · <b class="fc">음식점 ${p.fc}곳</b>`:""}</span><span class="desc">${esc(p.d)}</span><span class="ics">${Object.keys(p.f).map(k=>`<i>${ic(k,18)}${F[k]}</i>`).join("")||'<i class="walk">산책로</i>'}</span></span></button>`).join("")||'<p class="empty">조건에 맞는 공원이 없어요. 필터를 줄여 보세요.</p>';
 }
@@ -93,6 +104,7 @@ function openP(i){
   <div class="row"><a class="btn pri" href="${nav("n","고양 "+p.n)}" target="_blank" rel="noopener">네이버지도 길찾기</a><a class="btn" href="${nav("k","고양 "+p.n)}" target="_blank" rel="noopener">카카오맵</a><button class="btn" id="fv">${fav.includes(i)?"★ 즐겨찾기 해제":"☆ 즐겨찾기"}</button></div>
   <h4>공원 시설</h4>
   ${Object.keys(p.f).length?`<div class="fac">${Object.entries(p.f).map(([k,v])=>`<div>${ic(k,40)}${F[k]}<b>${v}곳</b></div>`).join("")}</div>`:'<p class="meta">시청 자료에 등록된 편의시설이 없어요. 산책로 위주의 공원이에요.</p>'}
+  ${more(p)}
   <h4>주변 맛집</h4>
   <div class="foodbox">${K?`<p class="gnote">${GKEY?`구글 평점 ${MINR}.0 이상, 리뷰 ${MINN}개 이상인 곳만 보여요.`:""}</p><div class="tabs"><button class="btn food" data-cat="FD6">음식점</button><button class="btn" data-cat="CE7">카페</button></div><ol id="near"><li class="meta">주변 가게를 찾는 중…</li></ol>`:`<p>지도앱에서 지금 영업 중인 주변 맛집을 바로 찾아 줘요.</p>`}
   <div class="row" style="margin-top:0"><a class="btn food" href="${nav("n",p.n+" 일산 맛집")}" target="_blank" rel="noopener">네이버 맛집</a><a class="btn" href="${nav("k",p.n+" 일산 맛집")}" target="_blank" rel="noopener">카카오 맛집</a><a class="btn" href="${nav("n",p.n+" 일산 카페")}" target="_blank" rel="noopener">주변 카페</a></div>
@@ -113,7 +125,7 @@ function kDraw(){
 }
 function kPin(p){
   const el=document.createElement("button");el.className="kpin";el.type="button";el.setAttribute("aria-label",p.n);
-  const r=16;el.style.setProperty("--b",(14+Math.sqrt(Math.min(p.m,150000))/22).toFixed(1));if(p.m>40000)el.classList.add("big");
+  const r=16;el.style.setProperty("--b",(14+Math.sqrt(Math.min(p.m||150000,150000))/22).toFixed(1));if(p.m>40000)el.classList.add("big");
   el.innerHTML=`<svg width="${r*2}" height="${r*2}" viewBox="0 0 40 40" aria-hidden="true"><ellipse cx="20" cy="37" rx="11" ry="3" fill="#0004"/><rect x="18.5" y="22" width="3" height="13" fill="#7a5132"/><circle cx="12" cy="22" r="8" class="a"/><circle cx="28" cy="22" r="8" class="a"/><circle cx="20" cy="14" r="11" class="b" stroke="#fff" stroke-width="2"/></svg><span>${esc(p.n.replace(/공원$/,""))}</span>`;
   el.addEventListener("click",()=>{sel===p.i?openP(p.i):focusPark(p.i,true)});
   return el;
