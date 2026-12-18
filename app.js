@@ -174,6 +174,7 @@ const mo=new MutationObserver(()=>{io.disconnect();document.querySelectorAll(".p
 // 화면 비율에 맞춰 처음 보이는 범위
 const fit=()=>{const r=map.getBoundingClientRect();if(!r.width)return;const a=r.height/r.width,cx=home.x+home.w/2,cy=home.y+home.h/2;let w=home.w,h=w*a;if(h<home.h){h=home.h;w=h/a}vb={x:cx-w/2,y:cy-h/2,w,h};drawMap()};
 chips();all();fit();
-if(KEY){const sc=document.createElement("script");sc.src="https://dapi.kakao.com/v2/maps/sdk.js?autoload=false&libraries=services&appkey="+encodeURIComponent(KEY);sc.onload=()=>kakao.maps.load(()=>{kInit();all()});sc.onerror=()=>console.warn("카카오맵을 불러오지 못해 그림 지도로 보여요");document.head.append(sc)}
+function kFail(m){const d=document.createElement("div");d.className="kfail";d.textContent=m;$("#mw").append(d)}
+if(KEY){const sc=document.createElement("script");sc.src="https://dapi.kakao.com/v2/maps/sdk.js?autoload=false&libraries=services&appkey="+encodeURIComponent(KEY);sc.onload=()=>{try{kakao.maps.load(()=>{try{kInit();all()}catch(e){kFail("카카오맵을 여는 중 오류: "+e.message)}})}catch(e){kFail("카카오맵을 여는 중 오류: "+e.message)}};sc.onerror=()=>kFail("카카오맵 서버가 키를 거절했어요. 카카오 개발자 사이트에서 카카오맵 사용 설정(ON)과 JavaScript SDK 도메인(https://dwho0303.github.io)을 확인해 주세요.");document.head.append(sc)}
 if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
 }

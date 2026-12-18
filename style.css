@@ -88,3 +88,4 @@ svg text{font-family:"Noto Sans KR",sans-serif}
 #near{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 #near a{display:flex;justify-content:space-between;gap:10px;align-items:baseline;padding:10px 12px;border-radius:12px;background:var(--card);color:var(--ink);text-decoration:none}
 #near a span{font-size:13px;color:var(--mut);flex:none}
+.kfail{position:absolute;left:12px;right:68px;top:12px;z-index:4;background:#ff6a3d;color:#fff;font-size:14px;line-height:1.4;padding:10px 12px;border-radius:12px;box-shadow:0 2px 8px #0004}
