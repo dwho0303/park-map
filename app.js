@@ -39,6 +39,7 @@ function scene(p,W=320,H=180){
   return `<svg class="sc" viewBox="0 0 ${W} ${H}" aria-hidden="true">${s}</svg>`;
 }
 
+const pic=(p,W,H)=>p.img?`<img class="sc" src="${esc(p.img)}" alt="${esc(p.n)} 사진" loading="lazy">`:scene(p,W,H);
 function match(p){const q=$("#q").value.trim();if(q&&!(p.n+p.a).includes(q))return false;for(const k of on)if(!p.f[k])return false;return true}
 
 function drawMap(){
@@ -62,7 +63,7 @@ function drawMap(){
 function drawCards(){
   const vis=P.filter(match).sort((a,b)=>fav.includes(b.i)-fav.includes(a.i)||b.m-a.m);
   $("#count").textContent=`공원 ${vis.length}곳`;
-  $("#cards").innerHTML=vis.map(p=>`<button class="pc${sel===p.i?" sel":""}" data-i="${p.i}" id="c${p.i}">${scene(p)}<span class="t"><h3>${esc(p.n)}${fav.includes(p.i)?' <span class="fav">★</span>':""}</h3><span class="m">${esc(p.a.split(" ")[0])} · ${(p.m/10000).toFixed(1)}만㎡</span><span class="ics">${Object.keys(p.f).map(k=>`<i title="${F[k]}">${ic(k)}</i>`).join("")||'<span class="m">산책로 위주</span>'}</span></span></button>`).join("")||'<p class="empty">조건에 맞는 공원이 없어요. 필터를 줄여 보세요.</p>';
+  $("#cards").innerHTML=vis.map(p=>`<button class="pc${sel===p.i?" sel":""}" data-i="${p.i}" id="c${p.i}">${pic(p)}<span class="t"><h3>${esc(p.n)}${fav.includes(p.i)?' <span class="fav">★</span>':""}</h3><span class="m">${esc(p.a.split(" ")[0])} · ${(p.m/10000).toFixed(1)}만㎡</span><span class="ics">${Object.keys(p.f).map(k=>`<i title="${F[k]}">${ic(k)}</i>`).join("")||'<span class="m">산책로 위주</span>'}</span></span></button>`).join("")||'<p class="empty">조건에 맞는 공원이 없어요. 필터를 줄여 보세요.</p>';
 }
 function chips(){$("#chips").innerHTML=Object.keys(F).map(k=>`<button data-k="${k}" aria-pressed="${on.has(k)}">${ic(k)}${F[k]}</button>`).join("")}
 function all(){drawMap();drawCards()}
@@ -72,10 +73,11 @@ const nav=(site,q)=>site=="n"?"https://map.naver.com/p/search/"+encodeURICompone
 function openP(i){
   const p=P[i];open_=i;focusPark(i,false);
   const mine=memos[i]||[];
-  $("#pane").innerHTML=`<div class="hero">${scene(p,640,320)}<h2 id="pt">${esc(p.n)}</h2><button class="x" id="cl" aria-label="닫기">×</button></div>
+  $("#pane").innerHTML=`<div class="hero">${pic(p,640,320)}<h2 id="pt">${esc(p.n)}</h2><button class="x" id="cl" aria-label="닫기">×</button></div>
   <div class="body">
   <div class="meta">${esc(R.name)} ${esc(p.a)} · ${p.m.toLocaleString()}㎡</div>
   <p>${esc(p.d)}</p>
+  <div class="row pinfo" id="pinfo"></div>
   <div class="row"><a class="btn pri" href="${nav("n","고양 "+p.n)}" target="_blank" rel="noopener">네이버지도 길찾기</a><a class="btn" href="${nav("k","고양 "+p.n)}" target="_blank" rel="noopener">카카오맵</a><button class="btn" id="fv">${fav.includes(i)?"★ 즐겨찾기 해제":"☆ 즐겨찾기"}</button></div>
   <h4>공원 시설</h4>
   ${Object.keys(p.f).length?`<div class="fac">${Object.entries(p.f).map(([k,v])=>`<div>${ic(k,40)}${F[k]}<b>${v}곳</b></div>`).join("")}</div>`:'<p class="meta">시청 자료에 등록된 편의시설이 없어요. 산책로 위주의 공원이에요.</p>'}
@@ -85,7 +87,7 @@ function openP(i){
   <form class="memo" id="mf"><input id="mi" maxlength="60" placeholder="내가 가 본 맛집 메모" aria-label="맛집 메모"><button class="btn food">추가</button></form>
   <ul id="mine">${mine.map((m,j)=>`<li><span>${esc(m)}</span><button data-j="${j}">지우기</button></li>`).join("")}</ul></div>
   <p class="src">시설 정보: <a href="https://www.goyang.go.kr/www/www03/www03_9/www03_9_3.jsp" target="_blank" rel="noopener">고양시청 근린공원현황</a>. 그림은 시설을 바탕으로 그린 일러스트예요. 메모와 즐겨찾기는 이 기기에만 저장돼요.</p></div>`;
-  $("#sheet").classList.add("on");$("#sheet").setAttribute("aria-hidden","false");$("#cl").focus();if(K)near(p,"FD6");
+  $("#sheet").classList.add("on");$("#sheet").setAttribute("aria-hidden","false");$("#cl").focus();if(K){near(p,"FD6");placeInfo(p)}
 }
 let closeP=function(){$("#sheet").classList.remove("on");$("#sheet").setAttribute("aria-hidden","true");open_=null;drawCards();focusPark(sel,false)}
 
@@ -99,7 +101,7 @@ function kDraw(){
 }
 function kPin(p){
   const el=document.createElement("button");el.className="kpin";el.type="button";el.setAttribute("aria-label",p.n);
-  const r=Math.round(16+Math.sqrt(p.m)/14);
+  const r=16;el.style.setProperty("--b",(14+Math.sqrt(p.m)/22).toFixed(1));if(p.m>40000)el.classList.add("big");
   el.innerHTML=`<svg width="${r*2}" height="${r*2}" viewBox="0 0 40 40" aria-hidden="true"><ellipse cx="20" cy="37" rx="11" ry="3" fill="#0004"/><rect x="18.5" y="22" width="3" height="13" fill="#7a5132"/><circle cx="12" cy="22" r="8" class="a"/><circle cx="28" cy="22" r="8" class="a"/><circle cx="20" cy="14" r="11" class="b" stroke="#fff" stroke-width="2"/></svg><span>${esc(p.n.replace(/공원$/,""))}</span>`;
   el.addEventListener("click",()=>{sel===p.i?openP(p.i):focusPark(p.i,true)});
   return el;
@@ -112,6 +114,15 @@ function locate(p,geo){
     const ad=R.addr+p.a.replace(/ 외.*| 일원.*| ·.*| \(.*/,"");
     geo.addressSearch(ad,(r,st)=>{if(st===kakao.maps.services.Status.OK&&r[0]){geoCache[p.n]=[+r[0].y,+r[0].x];store.set("ilsan-geo2",geoCache);done(+r[0].y,+r[0].x)}else done(p.la,p.lo)});
   });
+}
+function placeInfo(p){
+  const box=$("#pinfo");if(!box)return;
+  new kakao.maps.services.Places().keywordSearch(p.n,(r,st)=>{
+    if(open_!==p.i)return;
+    const x=st===kakao.maps.services.Status.OK&&(r.find(v=>v.place_name.replace(/\s/g,"").includes(p.n.replace(/\s/g,"")))||r[0]);
+    if(!x){box.innerHTML="";return}
+    box.innerHTML=`<a class="btn pri" href="${esc(x.place_url)}" target="_blank" rel="noopener">카카오맵에서 사진·리뷰 보기</a>${x.phone?`<span class="meta">문의 ${esc(x.phone)}</span>`:""}${x.road_address_name?`<span class="meta">${esc(x.road_address_name)}</span>`:""}`;
+  },{location:p.ll,radius:2000,sort:kakao.maps.services.SortBy.DISTANCE});
 }
 let nearMk=[];
 function near(p,cat){
@@ -133,6 +144,7 @@ function kInit(){
   tg.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;map.setMapTypeId(kakao.maps.MapTypeId[b.dataset.t]);tg.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b))});
   $("#mw").append(tg);
   map.addControl(new kakao.maps.ZoomControl(),kakao.maps.ControlPosition.RIGHT);
+  const zs=()=>{const l=map.getLevel();box.style.setProperty("--z",Math.min(2.2,Math.max(.5,1.35**(5-l))).toFixed(2));box.dataset.lv=l>6?"far":l>4?"mid":"near"};zs();kakao.maps.event.addListener(map,"zoom_changed",zs);
   $(".legend").textContent="나무 크기 = 공원 넓이";
   const geo=new kakao.maps.services.Geocoder();
   Promise.all(P.map(p=>locate(p,geo))).then(()=>{
