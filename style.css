@@ -128,3 +128,5 @@ svg text{font-family:"Noto Sans KR",sans-serif}
 .more{margin-top:14px;border:1.5px solid var(--line);border-radius:14px;padding:0 14px}
 .more summary{min-height:48px;display:flex;align-items:center;font-weight:700;cursor:pointer}
 .more p{padding-bottom:14px}
+@media(min-width:700px){.rg{flex-wrap:wrap;overflow:visible}}
+.rg button{min-height:36px;padding:0 12px}

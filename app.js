@@ -244,6 +244,7 @@ const fit=()=>{const v=P.filter(match),xs=v.map(p=>X(p.lo)),ys=v.map(p=>Y(p.la))
   if(K&&v.length){const b=new kakao.maps.LatLngBounds();v.forEach(p=>p.ll&&b.extend(p.ll));if(!b.isEmpty())K.map.setBounds(b,40,40,40,40)}
   const r=map.getBoundingClientRect();if(!r.width)return;const a=r.height/r.width,cx=home.x+home.w/2,cy=home.y+home.h/2;let w=home.w,h=w*a;if(h<home.h){h=home.h;w=h/a}vb={x:cx-w/2,y:cy-h/2,w,h};drawMap()};
 function regions(){$("#rg").hidden=RG.length<2;$("#rg").innerHTML=[["all","전체"],...RG.map(([k,r])=>[k,r.short||r.name])].map(([k,n])=>`<button data-r="${k}" aria-pressed="${rsel==k}">${esc(n)} <small>${P.filter(p=>k=="all"||p.rk==k).length}</small></button>`).join("")}
+$("#rg").addEventListener("wheel",e=>{const r=e.currentTarget;if(r.scrollWidth>r.clientWidth&&Math.abs(e.deltaY)>Math.abs(e.deltaX)){r.scrollLeft+=e.deltaY;e.preventDefault()}},{passive:false});
 $("#rg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;rsel=b.dataset.r;regions();all();fit()});
 regions();
 chips();all();fit();
