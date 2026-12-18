@@ -112,3 +112,7 @@ svg text{font-family:"Noto Sans KR",sans-serif}
 .sky{width:100%;aspect-ratio:16/8;background:#21372a}
 .sky>*{width:100%!important;height:100%!important}
 @media(min-width:900px){.cards .pc{width:auto!important}}
+.rg{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.rg button{min-height:40px;padding:0 16px;border-radius:12px;border:0;background:#ffffff1f;color:#fff;font-weight:700;cursor:pointer}
+.rg button small{font-weight:400;opacity:.75}
+.rg button[aria-pressed=true]{background:#fff;color:#1b4d31}

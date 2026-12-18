@@ -1,6 +1,7 @@
 {
-const R=REGIONS[Object.keys(REGIONS)[0]],GEO=R.geo;
-const P=R.parks.map(([n,a,m,la,lo,f,d],i)=>({i,n,a,m,la,lo,f,d}));
+const RG=Object.entries(REGIONS),B=RG.find(([,r])=>r.geo)[1],GEO=B.geo;
+const P=RG.flatMap(([k,r])=>r.parks.map(x=>[x,k,r])).map(([[n,a,m,la,lo,f,d],rk,r],i)=>({i,n,a,m,la,lo,f,d,rk,rn:r.name,ra:r.addr}));
+let rsel="all";
 
 const F={pl:"놀이터",wc:"화장실",fo:"분수대",wa:"음수대",st:"야외무대",pk:"주차장"};
 // 시설 아이콘 (24x24)
@@ -12,13 +13,13 @@ wa:'<path d="M5 6h9a3 3 0 013 3v2h-3V9H5z" fill="#6b7d74"/><rect x="7" y="3" wid
 st:'<path d="M3 20h18v-4H3z" fill="#7a5132"/><path d="M4 16V7c3 2 13 2 16 0v9" fill="none" stroke="#ff6a3d" stroke-width="2"/><circle cx="12" cy="11" r="2" fill="#ffc94a"/>',
 pk:'<rect x="3" y="3" width="18" height="18" rx="4" fill="#2f6fbf"/><path d="M9 17V7h4a3 3 0 010 6H9" stroke="#fff" stroke-width="2.4" fill="none"/>'};
 const ic=(k,s=24)=>`<svg viewBox="0 0 24 24" width="${s}" height="${s}" aria-hidden="true">${I[k]}</svg>`;
-const L=R.stations;
+const L=RG.flatMap(([,r])=>r.stations||[]);
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 let fav=store.get("ilsan-fav",[]),memos=store.get("ilsan-memo",{}),on=new Set(),sel=null,open_=null;
 const X=lo=>(lo-GEO.minx)*GEO.k*GEO.S+GEO.pad, Y=la=>(GEO.maxy-la)*GEO.S+GEO.pad;
-const home={...R.home};let vb={...home};
+const home={...B.home};let vb={...home};
 
 // 작은 난수
 const rnd=s=>()=>((s=Math.imul(s^s>>>15,1|s)+0x6D2B79F5|0)>>>0)/4294967296;
@@ -40,7 +41,7 @@ function scene(p,W=320,H=180){
 }
 
 const pic=(p,W,H)=>p.img?`<img class="sc" src="${esc(p.img)}" alt="${esc(p.n)} 사진" loading="lazy">`:scene(p,W,H);
-function match(p){const q=$("#q").value.trim();if(q&&!(p.n+p.a).includes(q))return false;for(const k of on)if(!p.f[k])return false;return true}
+function match(p){if(rsel!="all"&&p.rk!=rsel)return false;const q=$("#q").value.trim();if(q&&!(p.n+p.a).includes(q))return false;for(const k of on)if(!p.f[k])return false;return true}
 
 function drawMap(){
   if(K){kDraw();return}
@@ -50,9 +51,9 @@ function drawMap(){
   s+=GEO.d.filter(d=>d[1]).map(([n,w,d,c])=>`<text x="${c[0]}" y="${c[1]}" font-size="${13*z}" class="dl" text-anchor="middle" font-weight="700" letter-spacing="2">${n}</text>`).join("");
   // 지하철 3호선 · 경의중앙선
   const ln=(a,c,w)=>`<polyline points="${a.map(n=>{const l=L.find(x=>x[0]==n);return X(l[2])+","+Y(l[1])}).join(" ")}" fill="none" stroke="${c}" stroke-width="${w*z}" stroke-linecap="round" stroke-linejoin="round"/>`;
-  s+=R.lines.map(([a,c])=>ln(a,c,5)).join("");
+  s+=RG.flatMap(([,r])=>r.lines||[]).map(([a,c])=>ln(a,c,5)).join("");
   s+=L.map(([n,la,lo])=>`<circle cx="${X(lo)}" cy="${Y(la)}" r="${5*z}" fill="#fff" stroke="#555" stroke-width="${2*z}"/><text x="${X(lo)+8*z}" y="${Y(la)+14*z}" font-size="${11*z}" fill="var(--mut)" font-weight="500">${n}</text>`).join("");
-  s+=P.map(p=>{const v=vis.has(p.i),r=(9+Math.sqrt(p.m)/22)*Math.sqrt(z),x=X(p.lo),y=Y(p.la),on_=sel===p.i;
+  s+=P.map(p=>{const v=vis.has(p.i),r=(9+Math.sqrt(Math.min(p.m,150000))/22)*Math.sqrt(z),x=X(p.lo),y=Y(p.la),on_=sel===p.i;
     return `<g class="pin${on_?" sel":""}" data-i="${p.i}" style="opacity:${v?1:.15}" role="button" aria-label="${esc(p.n)}"><circle class="ring" cx="${x}" cy="${y-r*.4}" r="${r*1.9}" fill="#ff6a3d33" stroke="#ff6a3d" stroke-width="${2*z}"/>
     <ellipse cx="${x}" cy="${y+r*.55}" rx="${r*1.1}" ry="${r*.3}" fill="#0002"/>
     <rect x="${x-r*.12}" y="${y-r*.2}" width="${r*.24}" height="${r*.75}" fill="#7a5132"/>
@@ -82,7 +83,7 @@ function openP(i){
   const mine=memos[i]||[];
   $("#pane").innerHTML=`<div class="hero">${K?'<div class="sky" id="sky"></div>':pic(p,640,320)}<h2 id="pt">${esc(p.n)}</h2><button class="x" id="cl" aria-label="닫기">×</button></div>
   <div class="body">
-  <div class="meta">${esc(R.name)} ${esc(p.a)} · ${p.m.toLocaleString()}㎡</div>
+  <div class="meta">${esc(p.rn)} ${esc(p.a)} · ${p.m.toLocaleString()}㎡</div>
   <p>${esc(p.d)}</p>
   <div class="row pinfo" id="pinfo"></div>
   <div class="row"><a class="btn pri" href="${nav("n","고양 "+p.n)}" target="_blank" rel="noopener">네이버지도 길찾기</a><a class="btn" href="${nav("k","고양 "+p.n)}" target="_blank" rel="noopener">카카오맵</a><button class="btn" id="fv">${fav.includes(i)?"★ 즐겨찾기 해제":"☆ 즐겨찾기"}</button></div>
@@ -108,7 +109,7 @@ function kDraw(){
 }
 function kPin(p){
   const el=document.createElement("button");el.className="kpin";el.type="button";el.setAttribute("aria-label",p.n);
-  const r=16;el.style.setProperty("--b",(14+Math.sqrt(p.m)/22).toFixed(1));if(p.m>40000)el.classList.add("big");
+  const r=16;el.style.setProperty("--b",(14+Math.sqrt(Math.min(p.m,150000))/22).toFixed(1));if(p.m>40000)el.classList.add("big");
   el.innerHTML=`<svg width="${r*2}" height="${r*2}" viewBox="0 0 40 40" aria-hidden="true"><ellipse cx="20" cy="37" rx="11" ry="3" fill="#0004"/><rect x="18.5" y="22" width="3" height="13" fill="#7a5132"/><circle cx="12" cy="22" r="8" class="a"/><circle cx="28" cy="22" r="8" class="a"/><circle cx="20" cy="14" r="11" class="b" stroke="#fff" stroke-width="2"/></svg><span>${esc(p.n.replace(/공원$/,""))}</span>`;
   el.addEventListener("click",()=>{sel===p.i?openP(p.i):focusPark(p.i,true)});
   return el;
@@ -118,7 +119,7 @@ function locate(p,geo){
   return new Promise(res=>{
     const done=(la,lo)=>{p.la=la;p.lo=lo;p.ll=new kakao.maps.LatLng(la,lo);res()};
     if(geoCache[p.n])return done(...geoCache[p.n]);
-    const ad=R.addr+p.a.replace(/ 외.*| 일원.*| ·.*| \(.*/,"");
+    const ad=p.ra+p.a.replace(/ 외.*| 일원.*| ·.*| \(.*/,"");
     geo.addressSearch(ad,(r,st)=>{if(st===kakao.maps.services.Status.OK&&r[0]){geoCache[p.n]=[+r[0].y,+r[0].x];store.set("ilsan-geo2",geoCache);done(+r[0].y,+r[0].x)}else done(p.la,p.lo)});
   });
 }
@@ -145,7 +146,7 @@ function near(p,cat){
 function kInit(){
   $("#map").style.display="none";document.querySelector(".zoom").style.display="none";
   const box=document.createElement("div");box.id="kmap";$("#mw").prepend(box);
-  const map=new kakao.maps.Map(box,{center:new kakao.maps.LatLng(...R.center),level:6,mapTypeId:kakao.maps.MapTypeId.HYBRID});
+  const map=new kakao.maps.Map(box,{center:new kakao.maps.LatLng(...B.center),level:6,mapTypeId:kakao.maps.MapTypeId.HYBRID});
   K={map};
   const tg=document.createElement("div");tg.className="mtype";tg.innerHTML='<button data-t="HYBRID" aria-pressed="true">위성</button><button data-t="ROADMAP" aria-pressed="false">일반</button>';
   tg.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;map.setMapTypeId(kakao.maps.MapTypeId[b.dataset.t]);tg.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b))});
@@ -156,7 +157,7 @@ function kInit(){
   const geo=new kakao.maps.services.Geocoder();
   Promise.all(P.map(p=>locate(p,geo))).then(()=>{
     for(const p of P){p.ov=new kakao.maps.CustomOverlay({position:p.ll,content:kPin(p),yAnchor:.85,clickable:true});p.ov.setMap(map)}
-    kDraw();drawCards();
+    kDraw();drawCards();fit();
   });
 }
 const _close=closeP;closeP=function(){nearMk.forEach(m=>m.setMap(null));nearMk=[];_close()};
@@ -191,7 +192,12 @@ $("#pane").addEventListener("submit",e=>{e.preventDefault();const v=$("#mi").val
 const io=new IntersectionObserver(es=>{for(const e of es){if(e.isIntersecting)kCard(P[+e.target.dataset.i]);if(e.isIntersecting&&e.intersectionRatio>.7&&innerWidth<900)focusPark(+e.target.dataset.i,false)}},{root:$("#cards"),threshold:[0,.7]});
 const mo=new MutationObserver(()=>{io.disconnect();document.querySelectorAll(".pc").forEach(c=>io.observe(c))});mo.observe($("#cards"),{childList:true});
 // 화면 비율에 맞춰 처음 보이는 범위
-const fit=()=>{const r=map.getBoundingClientRect();if(!r.width)return;const a=r.height/r.width,cx=home.x+home.w/2,cy=home.y+home.h/2;let w=home.w,h=w*a;if(h<home.h){h=home.h;w=h/a}vb={x:cx-w/2,y:cy-h/2,w,h};drawMap()};
+const fit=()=>{const v=P.filter(match),xs=v.map(p=>X(p.lo)),ys=v.map(p=>Y(p.la));if(v.length){const pd=50;Object.assign(home,{x:Math.min(...xs)-pd,y:Math.min(...ys)-pd,w:Math.max(...xs)-Math.min(...xs)+pd*2,h:Math.max(...ys)-Math.min(...ys)+pd*2})}
+  if(K&&v.length){const b=new kakao.maps.LatLngBounds();v.forEach(p=>p.ll&&b.extend(p.ll));if(!b.isEmpty())K.map.setBounds(b,40,40,40,40)}
+  const r=map.getBoundingClientRect();if(!r.width)return;const a=r.height/r.width,cx=home.x+home.w/2,cy=home.y+home.h/2;let w=home.w,h=w*a;if(h<home.h){h=home.h;w=h/a}vb={x:cx-w/2,y:cy-h/2,w,h};drawMap()};
+function regions(){$("#rg").innerHTML=[["all","전체"],...RG.map(([k,r])=>[k,r.short||r.name])].map(([k,n])=>`<button data-r="${k}" aria-pressed="${rsel==k}">${esc(n)} <small>${P.filter(p=>k=="all"||p.rk==k).length}</small></button>`).join("")}
+$("#rg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;rsel=b.dataset.r;regions();all();fit()});
+regions();
 chips();all();fit();
 function kFail(m){const d=document.createElement("div");d.className="kfail";d.textContent=m;$("#mw").append(d)}
 if(KEY){const sc=document.createElement("script");sc.src="https://dapi.kakao.com/v2/maps/sdk.js?autoload=false&libraries=services&appkey="+encodeURIComponent(KEY);sc.onload=()=>{try{kakao.maps.load(()=>{try{kInit();all()}catch(e){kFail("카카오맵을 여는 중 오류: "+e.message)}})}catch(e){kFail("카카오맵을 여는 중 오류: "+e.message)}};sc.onerror=()=>kFail("카카오맵 서버가 키를 거절했어요. 카카오 개발자 사이트에서 카카오맵 사용 설정(ON)과 JavaScript SDK 도메인(https://dwho0303.github.io)을 확인해 주세요.");document.head.append(sc)}
