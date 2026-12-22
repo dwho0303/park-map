@@ -6,13 +6,13 @@ let rsel="all";
 const F={pl:"놀이터",wc:"화장실",fo:"분수대",wa:"음수대",st:"야외무대",pk:"주차장"};
 // 시설 아이콘 (24x24)
 const I={
-pl:'<path d="M4 21V7h4v14M4 9h4M6 7l12 12" stroke="#2e8b4e" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M8 7l10 12h3" stroke="#ff6a3d" stroke-width="2.6" fill="none" stroke-linecap="round"/>',
+pl:'<path d="M4 21V7h4v14M4 9h4M6 7l12 12" stroke="#2e8b4e" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M8 7l10 12h3" stroke="#e8572a" stroke-width="2.6" fill="none" stroke-linecap="round"/>',
 wc:'<circle cx="8" cy="5" r="2.2" fill="#2f6fbf"/><path d="M5.5 9h5v6H9.5v6h-3v-6H5.5z" fill="#2f6fbf"/><circle cx="16" cy="5" r="2.2" fill="#e0517a"/><path d="M16 8.5l3.5 7.5h-2v5h-3v-5h-2z" fill="#e0517a"/>',
 fo:'<path d="M12 13c0-5-4-7-6-7M12 13c0-5 4-7 6-7M12 13V4" stroke="#3aa6d8" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M3 15h18l-2 6H5z" fill="#2e8b4e"/>',
 wa:'<path d="M5 6h9a3 3 0 013 3v2h-3V9H5z" fill="#6b7d74"/><rect x="7" y="3" width="4" height="3" rx="1" fill="#6b7d74"/><path d="M15.5 14c0 0-2 2.6-2 4a2 2 0 004 0c0-1.4-2-4-2-4z" fill="#3aa6d8"/>',
-st:'<path d="M3 20h18v-4H3z" fill="#7a5132"/><path d="M4 16V7c3 2 13 2 16 0v9" fill="none" stroke="#ff6a3d" stroke-width="2"/><circle cx="12" cy="11" r="2" fill="#ffc94a"/>',
+st:'<path d="M3 20h18v-4H3z" fill="#7a5132"/><path d="M4 16V7c3 2 13 2 16 0v9" fill="none" stroke="#e8572a" stroke-width="2"/><circle cx="12" cy="11" r="2" fill="#ffc94a"/>',
 pk:'<rect x="3" y="3" width="18" height="18" rx="4" fill="#2f6fbf"/><path d="M9 17V7h4a3 3 0 010 6H9" stroke="#fff" stroke-width="2.4" fill="none"/>'};
-const ic=(k,s=24)=>`<svg viewBox="0 0 24 24" width="${s}" height="${s}" aria-hidden="true">${I[k]}</svg>`;
+const ic=(k,s=24)=>`<svg viewBox="0 0 24 24" width="${s}" height="${s}" aria-hidden="true">${I[k].replace(/#(?!fff)[0-9a-f]{6}/g,"currentColor")}</svg>`;
 // 버튼용 선 아이콘
 const U={
 x:'<path d="M6 6l12 12M18 6L6 18"/>',
@@ -47,8 +47,8 @@ function scene(p,W=320,H=180){
   tr.sort((a,b)=>a[1]-b[1]);
   for(const[x,y,z]of tr){const c=["#2e8b4e","#3fa862","#267a43","#4cb36d"][Math.floor(r()*4)];s+=`<rect x="${x-z*.12}" y="${y-z*.2}" width="${z*.24}" height="${z*.9}" fill="#7a5132"/><circle cx="${x}" cy="${y-z*.5}" r="${z}" fill="${c}"/><circle cx="${x-z*.3}" cy="${y-z*.75}" r="${z*.35}" fill="#ffffff22"/>`}
   if(p.f.fo)s+=`<g transform="translate(${W*.42} ${H*.66})"><ellipse rx="${H*.16}" ry="${H*.05}" cy="${H*.12}" fill="#3aa6d8"/><path d="M0 ${H*.1}V-${H*.08}M0 -${H*.06}C-${H*.06} -${H*.12} -${H*.12} -${H*.02} -${H*.13} ${H*.08}M0 -${H*.06}C${H*.06} -${H*.12} ${H*.12} -${H*.02} ${H*.13} ${H*.08}" stroke="#bfe9ff" stroke-width="3" fill="none" stroke-linecap="round"/></g>`;
-  if(p.f.pl)s+=`<g transform="translate(${W*.68} ${H*.6})" stroke-linecap="round"><path d="M0 ${H*.22}V0h${H*.12}V${H*.22}" stroke="#2f6fbf" stroke-width="4" fill="none"/><path d="M${H*.12} 0L${H*.38} ${H*.22}" stroke="#ff6a3d" stroke-width="6"/></g>`;
-  if(p.f.st)s+=`<g transform="translate(${W*.12} ${H*.56})"><rect width="${H*.34}" height="${H*.1}" y="${H*.14}" fill="#7a5132"/><path d="M0 ${H*.14}V0Q${H*.17} ${H*.07} ${H*.34} 0V${H*.14}" fill="#ff6a3d"/></g>`;
+  if(p.f.pl)s+=`<g transform="translate(${W*.68} ${H*.6})" stroke-linecap="round"><path d="M0 ${H*.22}V0h${H*.12}V${H*.22}" stroke="#2f6fbf" stroke-width="4" fill="none"/><path d="M${H*.12} 0L${H*.38} ${H*.22}" stroke="#e8572a" stroke-width="6"/></g>`;
+  if(p.f.st)s+=`<g transform="translate(${W*.12} ${H*.56})"><rect width="${H*.34}" height="${H*.1}" y="${H*.14}" fill="#7a5132"/><path d="M0 ${H*.14}V0Q${H*.17} ${H*.07} ${H*.34} 0V${H*.14}" fill="#e8572a"/></g>`;
   if(p.f.pk)s+=`<g transform="translate(${W*.04} ${H*.78})"><rect width="${H*.16}" height="${H*.16}" rx="4" fill="#2f6fbf"/><text x="${H*.08}" y="${H*.125}" font-size="${H*.12}" font-weight="700" text-anchor="middle" fill="#fff">P</text></g>`;
   return `<svg class="sc" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${s}</svg>`;
 }
@@ -88,12 +88,10 @@ function drawMap(){
     if(bx.some(b=>Math.abs(b.x-x)<b.w+w&&Math.abs(b.y-y)<13*z))continue;
     bx.push({x,y,w});lab.add(p.i)}
   s+=P.map(p=>{const v=vis.has(p.i),r=rOf(p),x=X(p.lo),y=Y(p.la),on_=sel===p.i;
-    return `<g class="pin${on_?" sel":""}" data-i="${p.i}" style="opacity:${v?1:.15}" role="button" aria-label="${esc(p.n)}"><circle class="ring" cx="${x}" cy="${y-r*.4}" r="${r*1.9}" fill="#ff6a3d33" stroke="#ff6a3d" stroke-width="${2*z}"/>
-    <ellipse cx="${x}" cy="${y+r*.55}" rx="${r*1.1}" ry="${r*.3}" fill="#0002"/>
-    <rect x="${x-r*.12}" y="${y-r*.2}" width="${r*.24}" height="${r*.75}" fill="#7a5132"/>
-    <circle cx="${x-r*.55}" cy="${y-r*.25}" r="${r*.6}" fill="${on_?"#ff8a5c":"#3fa862"}"/><circle cx="${x+r*.55}" cy="${y-r*.25}" r="${r*.6}" fill="${on_?"#ff8a5c":"#3fa862"}"/><circle cx="${x}" cy="${y-r*.75}" r="${r*.75}" fill="${on_?"#ff6a3d":"#2e8b4e"}" stroke="#fff" stroke-width="${1.2*z}"/></g>`}).join("");
+    return `<g class="pin${on_?" sel":""}" data-i="${p.i}" style="opacity:${v?1:.15}" role="button" aria-label="${esc(p.n)}"><circle class="ring" cx="${x}" cy="${y}" r="${r*1.4}" fill="#e8572a33" stroke="#e8572a" stroke-width="${2*z}"/>
+    <circle cx="${x}" cy="${y}" r="${r*.8}" fill="${on_?"#e8572a":"#1f7a43"}" fill-opacity=".9" stroke="#fff" stroke-width="${1.5*z}"/></g>`}).join("");
   s+=P.filter(p=>lab.has(p.i)).map(p=>{const x=X(p.lo),y=Y(p.la),r=rOf(p);return `<text pointer-events="none" x="${x}" y="${y+r+12*z}" font-size="${11.5*z}" text-anchor="middle" font-weight="700" fill="var(--ink)" stroke="var(--bg)" stroke-width="${3*z}" paint-order="stroke">${esc(short(p))}</text>`}).join("");
-  if(cur&&cur.ps.length>1){s+=`<polyline points="${cur.ps.map(p=>X(p.lo)+","+Y(p.la)).join(" ")}" fill="none" stroke="#ff6a3d" stroke-width="${4*z}" stroke-dasharray="${8*z} ${5*z}" stroke-linecap="round"/>`+cur.ps.map((p,j)=>`<g><circle cx="${X(p.lo)}" cy="${Y(p.la)}" r="${10*z}" fill="#ff6a3d" stroke="#fff" stroke-width="${2*z}"/><text x="${X(p.lo)}" y="${Y(p.la)+4*z}" font-size="${11*z}" text-anchor="middle" fill="#fff" font-weight="700">${j+1}</text></g>`).join("")}
+  if(cur&&cur.ps.length>1){s+=`<polyline points="${cur.ps.map(p=>X(p.lo)+","+Y(p.la)).join(" ")}" fill="none" stroke="#e8572a" stroke-width="${4*z}" stroke-dasharray="${8*z} ${5*z}" stroke-linecap="round"/>`+cur.ps.map((p,j)=>`<g><circle cx="${X(p.lo)}" cy="${Y(p.la)}" r="${10*z}" fill="#e8572a" stroke="#fff" stroke-width="${2*z}"/><text x="${X(p.lo)}" y="${Y(p.la)+4*z}" font-size="${11*z}" text-anchor="middle" fill="#fff" font-weight="700">${j+1}</text></g>`).join("")}
   const m=$("#map");m.innerHTML=s;m.setAttribute("viewBox",`${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
 }
 function drawCards(){
@@ -186,8 +184,8 @@ function kLab(vis=new Set(P.filter(match).map(p=>p.i))){
   const pj=K.map.getProjection(),z=parseFloat($("#kmap").style.getPropertyValue("--z"))||1,W=$("#kmap").clientWidth,trees=[],labs=[];
   const hit=(a,l)=>l.some(b=>a[0]<b[2]&&b[0]<a[2]&&a[1]<b[3]&&b[1]<a[3]);
   for(const p of P.filter(p=>p.ov&&vis.has(p.i)).sort((a,b)=>(b.i===sel)-(a.i===sel)||(b.m||150000)-(a.m||150000))){
-    const{x,y}=pj.containerPointFromCoords(p.ll),s=p.pin*z*2,me=sel===p.i,el=p.ov.getContent();
-    const t=[x-s*.36,y-s*.85,x+s*.36,y],w=short(p).length*6.5+10,l=[x-w,y,x+w,y+23];
+    const{x,y}=pj.containerPointFromCoords(p.ll),s=Math.max(9,p.pin*z),me=sel===p.i,el=p.ov.getContent();
+    const t=[x-s*.4,y-s*.4,x+s*.4,y+s*.4],w=short(p).length*6.5+10,l=[x-w,y+s/2+1,x+w,y+s/2+22];
     const tree=me||!hit(t,trees),lab=tree&&(me||l[0]>0&&l[2]<W&&!hit(l,labs)&&!hit(l,trees)&&!hit(t,labs));
     if(tree)trees.push(t);if(lab)labs.push(l);
     el.classList.toggle("dot",!tree);el.classList.toggle("lab",lab);
@@ -197,8 +195,8 @@ function kLab(vis=new Set(P.filter(match).map(p=>p.i))){
 function kPin(p){
   // 크기가 0인 상자를 좌표에 두고 그 안에 핀을 세워서, 핀 크기가 바뀌어도 위치가 어긋나지 않음
   const w=document.createElement("div"),el=document.createElement("button");w.className="kw";el.className="kpin";el.type="button";el.setAttribute("aria-label",p.n);
-  p.pin=14+Math.sqrt(Math.min(p.m||150000,150000))/22;w.style.setProperty("--b",p.pin.toFixed(1));
-  el.innerHTML=`<svg viewBox="0 0 40 40" aria-hidden="true"><ellipse cx="20" cy="37" rx="11" ry="3" fill="#0004"/><rect x="18.5" y="22" width="3" height="15" fill="#6b4527"/><circle cx="12" cy="22" r="8" class="a"/><circle cx="28" cy="22" r="8" class="a"/><circle cx="20" cy="14" r="11" class="b" stroke="#fff" stroke-width="2"/></svg><span>${esc(short(p))}</span>`;
+  p.pin=16+Math.sqrt(Math.min(p.m||150000,150000))/16;w.style.setProperty("--b",p.pin.toFixed(1));
+  el.innerHTML=`<span>${esc(short(p))}</span>`;
   el.addEventListener("click",()=>{sel===p.i?openP(p.i):focusPark(p.i,true)});
   w.append(el);return w;
 }
@@ -274,7 +272,7 @@ function kInit(){
   const zs=()=>box.style.setProperty("--z",Math.min(2.2,Math.max(.55,1.35**(5-map.getLevel()))).toFixed(2));zs();
   kakao.maps.event.addListener(map,"zoom_changed",()=>{zs();kLab()});kakao.maps.event.addListener(map,"idle",()=>kLab());
   let rt;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{const c=map.getCenter();map.relayout();map.setCenter(c);sats.forEach(m=>{m.map.relayout();m.map.setCenter(m.p.ll)})},150)});
-  $(".legend").textContent="나무 크기 = 공원 넓이";
+  $(".legend").textContent="원 크기는 공원 넓이";
   const geo=new kakao.maps.services.Geocoder();
   Promise.all(P.map(p=>locate(p,geo))).then(()=>{
     for(const p of P){p.ov=new kakao.maps.CustomOverlay({position:p.ll,content:kPin(p),xAnchor:0,yAnchor:0,clickable:true});p.ov.setMap(map)}
@@ -307,7 +305,7 @@ function drawCourse(c){
   if(c&&c.ps.length){
     const ch=document.createElement("button");ch.id="cchip";ch.className="cchip";ch.innerHTML=`${esc(c.n)} · ${c.ps.length}곳 ${ui("x",16)}`;ch.setAttribute("aria-label","코스 지우기: "+c.n);ch.onclick=()=>drawCourse(null);$("#mw").append(ch);
     if(K){const path=c.ps.map(p=>p.ll||new kakao.maps.LatLng(p.la,p.lo));
-      if(path.length>1){const l=new kakao.maps.Polyline({path,strokeWeight:6,strokeColor:"#ff6a3d",strokeOpacity:.95,strokeStyle:"shortdash"});l.setMap(K.map);cLine.push(l)}
+      if(path.length>1){const l=new kakao.maps.Polyline({path,strokeWeight:6,strokeColor:"#e8572a",strokeOpacity:.95,strokeStyle:"shortdash"});l.setMap(K.map);cLine.push(l)}
       c.ps.forEach((p,j)=>{const o=new kakao.maps.CustomOverlay({position:path[j],content:`<div class="cnum">${j+1}</div>`,yAnchor:.5,zIndex:5});o.setMap(K.map);cLine.push(o)});
       const b=new kakao.maps.LatLngBounds();path.forEach(x=>b.extend(x));K.map.setBounds(b,60,60,60,60);}
     else{const xs=c.ps.map(p=>X(p.lo)),ys=c.ps.map(p=>Y(p.la)),pd=60;const r=map.getBoundingClientRect(),a=r.height/r.width;let w=Math.max(...xs)-Math.min(...xs)+pd*2,h=Math.max(...ys)-Math.min(...ys)+pd*2;if(h/w>a)w=h/a;else h=w*a;vb={x:(Math.max(...xs)+Math.min(...xs))/2-w/2,y:(Math.max(...ys)+Math.min(...ys))/2-h/2,w,h}}
@@ -386,6 +384,11 @@ $("#rg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
 // 컴퓨터에서 구가 많으면 두 줄만 보이고 버튼으로 모두 펼침
 if(RG.length>9){const b=document.createElement("button");b.className="rgm";const t=()=>{const o=$("#rg").classList.contains("open");b.textContent=o?"접기":`${RG.length}개 지역 모두 보기`;b.setAttribute("aria-expanded",o)};b.onclick=()=>{$("#rg").classList.toggle("open");t()};$("#rg").addEventListener("click",()=>setTimeout(()=>{t();const g=$("#rg"),s=g.querySelector("[aria-pressed=true]");if(s)g.scrollTop=s.offsetTop-g.offsetTop-10},0));$("#rg").after(b);t()}
 regions();
+// 머리말 그림: 실제 시 경계와 공원 위치
+{const o=$("#outline"),D=[...GEO.d,...RG.flatMap(([,r])=>r.geoAdd||[])].filter(d=>d[1]);
+o.innerHTML=D.map(d=>`<path d="${d[2]}"/>`).join("");
+const b=o.getBBox(),u=b.width/100;o.setAttribute("viewBox",[b.x-2*u,b.y-2*u,b.width+4*u,b.height+4*u].join(" "));o.setAttribute("preserveAspectRatio","xMaxYMid meet");
+o.innerHTML+=P.filter(p=>p.la).map(p=>`<circle cx="${X(p.lo)}" cy="${Y(p.la)}" r="${u*(.7+Math.sqrt(Math.min(p.m||9e4,3e5))/400)}"/>`).join("")}
 chips();all();fit();
 function kFail(m){const d=document.createElement("div");d.className="kfail";d.innerHTML=`<b>카카오맵을 불러오지 못해 그림 지도로 보여 드려요.</b><details><summary>자세히</summary>${esc(m)}</details>`;$("#mw").append(d)}
 if(KEY){const sc=document.createElement("script");sc.src="https://dapi.kakao.com/v2/maps/sdk.js?autoload=false&libraries=services&appkey="+encodeURIComponent(KEY);sc.onload=()=>{try{kakao.maps.load(()=>{try{kInit();all()}catch(e){kFail("카카오맵을 여는 중 오류: "+e.message)}})}catch(e){kFail("카카오맵을 여는 중 오류: "+e.message)}};sc.onerror=()=>kFail("카카오맵 서버가 키를 거절했어요. 카카오 개발자 사이트에서 카카오맵 사용 설정(ON)과 JavaScript SDK 도메인(https://dwho0303.github.io)을 확인해 주세요.");document.head.append(sc)}
