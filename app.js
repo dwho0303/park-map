@@ -203,7 +203,9 @@ function kPin(p){
 const geoCache=store.get("ilsan-geo2",{});
 function locate(p,geo){
   return new Promise(res=>{
-    const done=(la,lo)=>{p.la=la;p.lo=lo;p.ll=new kakao.maps.LatLng(la,lo);res()};
+    // 카카오 검색이 답하지 않아도 6초 뒤에는 대략 위치로 표시
+    let end=0;const tm=setTimeout(()=>done(p.la,p.lo),6000);
+    const done=(la,lo)=>{if(end)return;end=1;clearTimeout(tm);p.la=la;p.lo=lo;p.ll=new kakao.maps.LatLng(la,lo);res()};
     if(p.ex)return done(p.la,p.lo);
     if(geoCache[p.n])return done(...geoCache[p.n]);
     const ad=p.ra+p.a.replace(/ 외.*| 일원.*| ·.*| \(.*/,"");
@@ -385,7 +387,8 @@ $("#rg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
 if(RG.length>9){const b=document.createElement("button");b.className="rgm";const t=()=>{const o=$("#rg").classList.contains("open");b.textContent=o?"접기":`${RG.length}개 지역 모두 보기`;b.setAttribute("aria-expanded",o)};b.onclick=()=>{$("#rg").classList.toggle("open");t()};$("#rg").addEventListener("click",()=>setTimeout(()=>{t();const g=$("#rg"),s=g.querySelector("[aria-pressed=true]");if(s)g.scrollTop=s.offsetTop-g.offsetTop-10},0));$("#rg").after(b);t()}
 regions();
 // 머리말 그림: 실제 시 경계와 공원 위치
-{const o=$("#outline"),D=[...GEO.d,...RG.flatMap(([,r])=>r.geoAdd||[])].filter(d=>d[1]);
+// 브라우저가 예전 index.html을 기억하고 있으면 자리가 없을 수 있어서, 있을 때만 그림
+if($("#outline")){const o=$("#outline"),D=[...GEO.d,...RG.flatMap(([,r])=>r.geoAdd||[])].filter(d=>d[1]);
 o.innerHTML=D.map(d=>`<path d="${d[2]}"/>`).join("");
 const b=o.getBBox(),u=b.width/100;o.setAttribute("viewBox",[b.x-2*u,b.y-2*u,b.width+4*u,b.height+4*u].join(" "));o.setAttribute("preserveAspectRatio","xMaxYMid meet");
 o.innerHTML+=P.filter(p=>p.la).map(p=>`<circle cx="${X(p.lo)}" cy="${Y(p.la)}" r="${u*(.7+Math.sqrt(Math.min(p.m||9e4,3e5))/400)}"/>`).join("")}
